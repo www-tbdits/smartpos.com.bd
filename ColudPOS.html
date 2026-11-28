@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Point of Sale</title>
+<style>
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 10px 20px;
+  background: white;
+  color: #2c3e50;
+}
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+
+  #header-section {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 3px solid #000;
+    padding-bottom:8px;
+    margin-bottom: 15px;
+  }
+
+  #company-login {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-family: 'Times New Roman', Arial, sans-serif;
+  white-space: nowrap;
+}
+
+#company-login h2 {
+  font-size: 32px;
+  font-weight: 800;
+  color: #0B3861;
+  margin: 0 0 8px 0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+#company-login p {
+  margin: 2px 0;
+  font-size: 16px;
+  color: #2c3e50;
+}
+
+#company-login .address {
+  font-size: 18px;
+  font-weight: 500;
+  color: #2c3e50;
+  margin-bottom: 6px;
+}
+
+#company-login .contacts {
+  font-size: 16px;
+  font-weight: 600;
+  color: #2980b9;
+}
+
+#invoice-entry {
+  flex: 1 1 320px;
+  max-width: 350px;
+  font-size: 14px;
+  padding-left: 40px;
+  border-left: 1px solid #000;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.invoice-form-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  position: relative;
+}
+
+.invoice-form-group label {
+  min-width: 120px;
+  font-weight: 600;
+  margin-right: 10px;
+  white-space: nowrap;
+}
+
+.invoice-form-group input[type="text"],
+.invoice-form-group input[type="number"] {
+  flex: 1;
+  height: 28px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  border-radius: 4px;
+  border: 1px solid #000;
+  box-sizing: border-box;
+}
+
+/* কাস্টম অটোকমপ্লিট ড্রপডাউন (শুধু টাইপ করলে দেখাবে) */
+.barcode-autocomplete-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.barcode-autocomplete-wrap input[type="text"] {
+  width: 100%;
+}
+
+#barcodeSuggestionsList {
+  display: none;
+  position: absolute;
+  top: calc(100% + 2px);
+  left: -40px;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #0B3861;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 5000;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+.barcode-suggestion-item {
+  padding: 6px 10px;
+  cursor: pointer;
+  border-bottom: 1px solid #edf2f7;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.barcode-suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.barcode-suggestion-item:hover,
+.barcode-suggestion-item.active {
+  background: #0B3861;
+  color: #ffffff;
+}
+
+.barcode-suggestion-item .sug-meta {
+  font-weight: 700;
+  font-size: 12px;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+/* ইনস্টক রো: ওপরের ইনপুটগুলোর সমান প্রফেশনাল এলাইনমেন্ট */
+.invoice-stock-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+}
+
+.invoice-stock-check {
+  min-width: 120px;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.invoice-stock-check input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: #0B3861;
+  cursor: pointer;
+}
+
+.stock-qty-display {
+  flex: 1;
+  height: 28px;
+  padding: 4px 8px;
+  font-size: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  border-radius: 4px;
+  border: 1px solid #000;
+  background: #f8fafc;
+  color: #0B3861;
+  font-weight: 700;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.stock-qty-display .stock-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.stock-qty-display .stock-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0B3861;
+}
+
+  #main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+
+  #products-summary {
+    display: flex;
+    gap: 4px;
+  }
+
+  #product-table-section {
+    flex: 1 1 500px;
+    background: white;
+    padding: 10px;
+    box-shadow:20px rgba(0,0,0,0.1);
+    border-radius: 5px;
+  }
+  #product-table-section h3 {
+    margin-top: 0;
+    color: #27ae60;
+    margin-bottom: 15px;
+  }
+  table {
+    width:100%;
+    border-collapse: collapse;
+    font-family: 'Times New Roman', Times, serif;
+  }
+  table th, table td {
+    border: 1px solid #ddd;
+    padding: 8px;
+    text-align: center;
+  }
+  table th {
+    background: #2980b9;
+    color: white;
+    font-weight: 600;
+  }
+  .delete-btn {
+    background: #e74c3c;
+    color: white;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .delete-btn:hover {
+    background: #c0392b;
+  }
+
+#summary-section {
+  flex: 1 1 200px;
+  max-width: 260px;
+  background: white;
+  padding: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  border-radius: 5px;
+  font-size: 15px;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+#summary-section h3 {
+  margin-top: 0;
+  color: #27ae60;
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+/* Smart Footer Styling (Left - Center - Right) */
+#smart-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  background: linear-gradient(90deg, #0B3861 0%, #16324F 55%, #0f4c3a 100%);
+  color: #f8fafc;
+  padding: 8px 22px;
+  font-size: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  border-top: 3px solid #27ae60;
+  box-shadow: 0 -3px 12px rgba(11, 56, 97, 0.18);
+  box-sizing: border-box;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+#smart-footer .footer-left,
+#smart-footer .footer-center,
+#smart-footer .footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#smart-footer .footer-left {
+  justify-content: flex-start;
+  flex: 1;
+}
+
+#smart-footer .footer-center {
+  justify-content: center;
+  flex: 1;
+}
+
+#smart-footer .footer-right {
+  justify-content: flex-end;
+  flex: 1;
+}
+
+#smart-footer .footer-badge {
+  background: rgba(26, 188, 156, 0.18);
+  border: 1px solid rgba(26, 188, 156, 0.45);
+  color: #a7f3d0;
+  padding: 2px 9px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+#smart-footer a {
+  color: #2ecc71;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+#smart-footer a:hover {
+  color: #a7f3d0;
+  text-decoration: underline;
+}
+
+@media (max-width: 900px) {
+  #smart-footer {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
+  }
+  #smart-footer .footer-left,
+  #smart-footer .footer-center,
+  #smart-footer .footer-right {
+    justify-content: center;
+    flex: unset;
+  }
+}
+
+#product-table-section {
+  flex: 1 1 500px;
+  background-color: #fff;
+  padding: 0px;
+  border-radius: 0;
+  border: 1px solid #000;
+  max-height: 400px;
+  overflow-y: auto;
+  position: relative;
+}
+
+  #product-table-section thead th {
+    position: sticky;
+    top: 0;
+    background-color: #2980b9;
+    color: white;
+    z-index: 1;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  table th, table td {
+    border: 1px solid #ddd;
+    padding: 5px;
+    text-align: center;
+  }
+
+#scrollButton {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 5;
+  background: #1abc9c;
+  color: white;
+  padding: 2px 4px;
+  font-size: 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.summary-row label {
+  flex: 1;
+  font-weight: 600;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+.summary-row .value-box {
+  flex: 1;
+  padding: 8px 10px;
+  font-size: 14px;
+  border-radius: 3px;
+  border: 1px solid #000;
+  background: #f9f9f9;
+  text-align: right;
+  font-weight: 600;
+  color: #333;
+}
+
+.summary-row .value-box.total {
+  font-size: 18px;
+  color: #27ae60;
+  font-weight: 700;
+}
+
+#summary-section input[type="number"] {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+}
+
+/* In-page Reprint Popup over the code */
+#reprintPopupOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 56, 97, 0.35);
+  z-index: 6000;
+  justify-content: center;
+  align-items: center;
+}
+
+#reprintPopupCard {
+  background: #ffffff;
+  color: #2c3e50;
+  font-family: 'Times New Roman', Times, serif;
+  width: 340px;
+  padding: 16px 18px;
+  border: 1px solid #0B3861;
+  border-top: 4px solid #27ae60;
+  border-radius: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+#reprintPopupCard h4 {
+  margin: 0 0 10px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0B3861;
+}
+
+#reprintRecentLine {
+  font-size: 13px;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  background: #f4f8fb;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  color: #2c3e50;
+}
+
+#reprintRecentValue {
+  font-weight: 700;
+  color: #27ae60;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+#reprintNumberInput {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 14px;
+  font-family: 'Times New Roman', Times, serif;
+  border: 1px solid #000;
+  border-radius: 4px;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+}
+
+.reprint-btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+#reprintGoBtn {
+  background: #27ae60;
+  color: #fff;
+  border: none;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#reprintGoBtn:hover {
+  background: #219150;
+}
+
+#reprintCloseBtn {
+  background: #e74c3c;
+  color: #fff;
+  border: none;
+  padding: 6px 16px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#reprintCloseBtn:hover {
+  background: #c0392b;
+}
+
+/* নিজস্ব Out of Stock Popup */
+#outOfStockPopupOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 56, 97, 0.35);
+  z-index: 6800;
+  justify-content: center;
+  align-items: center;
+}
+
+#outOfStockPopupCard {
+  background: #ffffff;
+  color: #2c3e50;
+  font-family: 'Times New Roman', Times, serif;
+  width: 350px;
+  padding: 18px 20px;
+  border: 1px solid #0B3861;
+  border-top: 4px solid #e74c3c;
+  border-radius: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+#outOfStockPopupCard h4 {
+  margin: 0 0 10px 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #B22222;
+}
+
+#outOfStockPopupMsg {
+  font-size: 16px;
+  margin: 0 0 16px 0;
+  color: #2c3e50;
+  font-weight: 600;
+}
+
+#outOfStockOkBtn {
+  background: #0B3861;
+  color: #ffffff;
+  border: none;
+  padding: 7px 24px;
+  font-size: 15px;
+  font-weight: 700;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'Times New Roman', Times, serif;
+}
+
+#outOfStockOkBtn:hover {
+  background: #16324F;
+}
+
+  #customer-info {
+    max-width: 100%;
+    background: white;
+    padding: 20px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    border-radius: 5px;
+    font-size: 14px;
+  }
+
+  #customer-info h3 {
+    margin-top: 0;
+    color: #27ae60;
+    margin-bottom: 10px;
+  }
+
+  .customer-row {
+    display: flex;
+    gap: 40px;
+    margin-bottom:2px;
+    font-family: 'Times New Roman', Times, serif;
+  }
+
+  .form-group-horizontal {
+    display: flex;
+    align-items: center;
+    flex: 1;
+  }
+
+  .form-group-horizontal label {
+    white-space: nowrap;
+    margin-right: 10px;
+    min-width: 90px;
+    font-weight: 600;
+  }
+
+  .form-group-horizontal input[type="text"] {
+    flex: 1;
+    padding: 3px 2px;
+    font-size: 14px;
+    font-family: 'Times New Roman', Times, serif;
+    border-radius: 4px;
+    border: 1px solid #000;
+    box-sizing: border-box;
+  }
+
+  .value-box.small {
+    font-size: 12px;
+    padding: 3px 5px;
+    min-width: 60px;
+  }
+
+  #summary-section h3 {
+    margin-bottom: 15px;
+    text-align: center;
+    font-weight: 600;
+    color: #27ae60;
+  }
+</style>
+</head>
+<body>
+
+<!-- ✅⤵🔰 Header Section: Company Info  ✅⤵🔰-->
+<div id="header-section">
+
+  <!--  ✅⤵🔰Left side: Company info  ✅⤵🔰-->
+<div id="company-login" style="display: flex; align-items: center; gap: 15px;">
+
+  <!--  ✅⤵🔰Logo Image  ✅⤵🔰-->
+  <div id="company-logo">
+    <img src="images/PosLogo.png" alt=" " style="height: 100px;">
+  </div>
+
+  <!--  ✅⤵🔰Company Info ✅⤵🔰 -->
+  <div>
+    <h2>TECH BD IT SOLUTIONS </h2>
+    <p> Dhaka 1205, Bangladesh</p>
+    <p> 09638665205 | +8801516-573873 |+8801323056735</p>
+
+<!-- ✅  Date&Time ✅ -->
+<span id="time" style="
+  margin-left: 15px;
+  font-family: monospace;
+  font-size: 14px;
+  color: white;
+  background-color: red;
+  padding: 4px 12px;
+  border-radius: 0px;
+  display: inline-block;
+  min-width: 100px;
+  text-align: center;
+"></span>
+
+<span id="date" style="
+  margin-left: 5px;
+  font-family: monospace;
+  font-size: 14px;
+  color: white;
+  background-color: green;
+  padding: 4px 8px;
+  border-radius: 0px;
+  display: inline-block;
+  min-width: 100px;
+  text-align: center;
+"></span>
+
+<script>
+  function updateClockDate() {
+    const now = new Date();
+    let hours = now.getHours();
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    const ampm = hours >= 12 ? 'PM' : 'AM';
+
+    hours = hours % 12;
+    hours = hours ? hours : 12;
+
+    const time = `${hours}:${minutes}:${seconds} ${ampm}`;
+    const date = now.toLocaleDateString('en-GB');
+
+    document.getElementById('time').textContent = time;
+    document.getElementById('date').textContent = date;
+  }
+
+  setInterval(updateClockDate, 1000);
+  updateClockDate();
+</script>
+
+  </div>
+</div>
+
+  <!--  ✅⤵🔰Right side: Invoice entry ✅⤵🔰 -->
+<div id="invoice-entry">
+  <div class="invoice-form-group">
+    <label for="invoiceNumber">Invoice Number:</label>
+    <input type="text" id="invoiceNumber" placeholder=" " />
+  </div>
+
+  <div class="invoice-form-group">
+    <label for="itemBarcode">Item / Barcode :</label>
+    <div class="barcode-autocomplete-wrap">
+      <input type="text" id="itemBarcode" placeholder=" " autocomplete="off" />
+      <div id="barcodeSuggestionsList"></div>
+    </div>
+  </div>
+
+  <div class="invoice-form-group">
+    <label for="salePrice">Sale Price:</label>
+    <input type="number" id="salePrice" placeholder=" " min="0" step="0.01" />
+  </div>
+
+  <div class="invoice-form-group">
+    <label for="saleQty">Sale Quantity:</label>
+    <input type="number" id="saleQty" placeholder=" " min="1" step="1" />
+  </div>
+
+  <div class="invoice-stock-group">
+    <label class="invoice-stock-check" for="InStock">
+      <input type="checkbox" id="InStock" />
+      <span>InStock</span>
+    </label>
+    <div class="stock-qty-display" title="Available Stock Quantity">
+      <span class="stock-label">Available Qty:</span>
+      <span class="stock-val" id="stockQtyValue">0</span>
+    </div>
+  </div>
+</div>
+</div>
+
+  <div class="customer-row">
+    <div class="form-group-horizontal">
+      <label for="customerId">Customer ID:</label>
+      <input type="text" id="customerId" placeholder="" />
+    </div>
+    <div class="form-group-horizontal">
+      <label for="customerMobile">Mobile:</label>
+      <input type="text" id="customerMobile" placeholder="" />
+    </div>
+  </div>
+
+  <div class="customer-row">
+    <div class="form-group-horizontal">
+      <label for="customerName">Customer Name:</label>
+      <input type="text" id="customerName" placeholder="" />
+    </div>
+    <div class="form-group-horizontal">
+      <label for="customerAddress">Address:</label>
+      <input type="text" id="customerAddress" placeholder="" />
+    </div>
+
+<div class="form-group-horizontal" style="margin-top: 10px; font-family: 'Times New Roman', Times, serif, sans-serif;">
+  <label for="remarks" style="display: block; font-weight: bold; margin-bottom: 3px;">Remarks:</label>
+  <textarea
+    id="remarks"
+    rows="1"
+    placeholder=" "
+    style="width: 100%;
+           height: 25px;
+           padding: 4px;
+           font-size: 15px;
+           border: 1px solid #000;
+           border-radius: 4px;
+           box-sizing: border-box;
+           resize: none;
+           overflow: hidden;">
+  </textarea>
+</div>
+  </div>
+
+  <!-- ✅⤵🔰 Container for Products and Summary side by side ✅⤵🔰 -->
+  <div id="products-summary">
+    <div id="product-table-section">
+      <table id="productTable">
+        <thead>
+          <tr>
+            <th>SL.NO</th>
+            <th>DESCRIPTION</th>
+             <th>QNT</th>
+            <th>RATE</th>
+            <th>AMOUNT</th>
+            <th>DELETE</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
+
+<!--  ✅⤵🔰Summary Section  ✅⤵🔰-->
+<div id="summary-section">
+
+  <div class="summary-row">
+    <label>Total Qty:</label>
+    <div id="totalQty" class="value-box small">0</div>
+  </div>
+
+  <div class="summary-row">
+    <label>Total:</label>
+    <div id="totalAmount" class="value-box small">0.00</div>
+  </div>
+
+  <div class="summary-row">
+    <label for="vatInput">VAT (%):</label>
+    <input type="number" id="vatInput" min="0" max="100" step="0.01" value="0" />
+  </div>
+
+  <div class="summary-row">
+    <label>VAT Amount:</label>
+    <div id="vatAmount" class="value-box small">0.00</div>
+  </div>
+
+  <div class="summary-row">
+    <label for="discountPercent">Discount (%):</label>
+    <input type="number" id="discountPercent" min="0" max="100" step="0.01" value="0" />
+  </div>
+
+  <div class="summary-row">
+    <label>Discount Amount:</label>
+    <div id="discountAmount" class="value-box small">0.00</div>
+  </div>
+
+  <div class="summary-row">
+    <label>Sub Total:</label>
+    <div id="SubTotal" class="value-box total">0.00</div>
+  </div>
+
+<!--  ✅⤵🔰InvoicePrint Section & Payment Method section ✅⤵🔰-->
+<button onclick="openPaymentPopup()" style="
+    background: #2980b9;
+    color: white;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 0px;
+    font-size: 18px;
+    cursor: pointer;
+    margin-right: 10px;
+  ">Print Invoice</button>
+
+<button onclick="reprintInvoice()" style="
+    background: #27ae60;
+    color: white;
+    padding: 5px 14px;
+    border: none;
+    border-radius: 0px;
+    font-size: 18px;
+    cursor: pointer;
+    width: 108px;
+    text-align: center;
+    margin-bottom: 10px;
+  "> Reprint</button>
+</div>
+</div>
+
+<!-- In-page Reprint Popup over the code -->
+<div id="reprintPopupOverlay">
+  <div id="reprintPopupCard">
+    <h4>Reprint Invoice</h4>
+    <div id="reprintRecentLine">
+      Recent Invoice No: <span id="reprintRecentValue" title="Click to use">N/A</span>
+    </div>
+    <input type="text" id="reprintNumberInput" placeholder="Enter Invoice Number" autocomplete="off" />
+    <div class="reprint-btn-row">
+      <button type="button" id="reprintGoBtn">Print</button>
+      <button type="button" id="reprintCloseBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- নিজস্ব Out of Stock Popup -->
+<div id="outOfStockPopupOverlay">
+  <div id="outOfStockPopupCard">
+    <h4>Stock Notice</h4>
+    <p id="outOfStockPopupMsg">This item is not in stock.</p>
+    <button type="button" id="outOfStockOkBtn">OK</button>
+  </div>
+</div>
+
+<!-- আলাদা করা ২টি ফাইল এখানে যুক্ত করা হয়েছে -->
+<script src="payment-popup.js"></script>
+<script src="invoice-template.js"></script>
+
+<script>
+window.firebaseProducts = [];
+window.recentInvoiceNumber = '';
+
+function reprintInvoice() {
+  const overlay = document.getElementById('reprintPopupOverlay');
+  const recentEl = document.getElementById('reprintRecentValue');
+  const inputEl = document.getElementById('reprintNumberInput');
+  const goBtn = document.getElementById('reprintGoBtn');
+  const closeBtn = document.getElementById('reprintCloseBtn');
+
+  const recentNo = window.recentInvoiceNumber || '';
+  recentEl.textContent = recentNo || 'N/A';
+  inputEl.value = recentNo;
+
+  overlay.style.display = 'flex';
+  inputEl.focus();
+  inputEl.select();
+
+  recentEl.onclick = function() {
+    if (window.recentInvoiceNumber) {
+      inputEl.value = window.recentInvoiceNumber;
+      inputEl.focus();
+    }
+  };
+
+  function closePopup() {
+    overlay.style.display = 'none';
+  }
+
+  async function runReprint() {
+    const val = inputEl.value.trim();
+    if (!val) {
+      alert('Please enter an Invoice Number.');
+      return;
+    }
+    closePopup();
+    if (typeof window.printInvoiceByNumberFromFirebase === 'function') {
+      await window.printInvoiceByNumberFromFirebase(val);
+    }
+  }
+
+  goBtn.onclick = runReprint;
+  closeBtn.onclick = closePopup;
+  inputEl.onkeydown = function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      runReprint();
+    } else if (e.key === 'Escape') {
+      closePopup();
+    }
+  };
+
+  if (typeof window.refreshRecentInvoiceFromFirebase === 'function') {
+    window.refreshRecentInvoiceFromFirebase().then((latest) => {
+      if (latest) {
+        recentEl.textContent = latest;
+        if (!inputEl.value.trim()) {
+          inputEl.value = latest;
+        }
+      }
+    }).catch(() => {});
+  }
+}
+
+function scrollToBottom() {
+  const section = document.getElementById('product-table-section');
+  section.scrollTop = section.scrollHeight;
+}
+
+  const itemBarcodeInput = document.getElementById('itemBarcode');
+  const suggestionsBox = document.getElementById('barcodeSuggestionsList');
+  const salePriceInput = document.getElementById('salePrice');
+  const saleQtyInput = document.getElementById('saleQty');
+  const invoiceNumberInput = document.getElementById('invoiceNumber');
+  const productTableBody = document.querySelector('#productTable tbody');
+  const inStockCheckbox = document.getElementById('InStock');
+  const stockQtyValueEl = document.getElementById('stockQtyValue');
+
+  const outOfStockOverlay = document.getElementById('outOfStockPopupOverlay');
+  const outOfStockMsgEl = document.getElementById('outOfStockPopupMsg');
+  const outOfStockOkBtn = document.getElementById('outOfStockOkBtn');
+
+  const totalQtyElem = document.getElementById('totalQty');
+  const totalAmountElem = document.getElementById('totalAmount');
+  const vatPercentInput = document.getElementById('vatInput');
+  const vatAmountElem = document.getElementById('vatAmount');
+  const discountPercentInput = document.getElementById('discountPercent');
+  const discountAmountElem = document.getElementById('discountAmount');
+  const subTotalElem = document.getElementById('SubTotal');
+
+let nextCustomerSerial = 1;
+let nextInvoiceSerial = 1;
+let currentFilteredProducts = [];
+let activeSuggestionIndex = -1;
+let selectedCatalogProduct = null;
+
+function generateInvoiceNumber(serialNumber = nextInvoiceSerial) {
+  const now = new Date();
+  const yearShort = String(now.getFullYear()).slice(-2);
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  const serial2digit = String(serialNumber).padStart(2, '0');
+  const inv = `24TBISY${yearShort}M${month}SN${serial2digit}`;
+  invoiceNumberInput.value = inv;
+}
+
+generateInvoiceNumber(nextInvoiceSerial);
+
+function setCustomerSerialNumber(serialNumber) {
+  const now = new Date();
+  const yearShort = String(now.getFullYear()).slice(-2);
+  const serial2digit = String(serialNumber).padStart(2, '0');
+  document.getElementById("customerId").value = `24TBISY${yearShort}SN${serial2digit}`;
+}
+
+function generateCustomerID() {
+  setCustomerSerialNumber(nextCustomerSerial);
+  nextCustomerSerial += 1;
+}
+
+generateCustomerID();
+
+  function getStockFieldKey(product) {
+    if (!product) return 'qty';
+    const keys = ['qty', 'quantity', 'stock', 'availableQty', 'inStockQty', 'totalQty'];
+    for (const k of keys) {
+      if (product[k] !== undefined && product[k] !== null && product[k] !== '' && !isNaN(Number(product[k]))) {
+        return k;
+      }
+    }
+    return 'qty';
+  }
+
+  function getProductStockQty(product) {
+    if (!product) return 0;
+    const key = getStockFieldKey(product);
+    const num = Number(product[key]);
+    return isNaN(num) ? 0 : num;
+  }
+
+  function setProductStockQty(product, newQty) {
+    if (!product) return;
+    const key = getStockFieldKey(product);
+    product[key] = Math.max(0, Number(newQty) || 0);
+  }
+
+  function openOutOfStockModal(customText) {
+    outOfStockMsgEl.textContent = customText || 'This item is not in stock.';
+    outOfStockOverlay.style.display = 'flex';
+    outOfStockOkBtn.focus();
+  }
+
+  function confirmOutOfStockModal() {
+    outOfStockOverlay.style.display = 'none';
+    inStockCheckbox.checked = true;
+    salePriceInput.focus();
+  }
+
+  outOfStockOkBtn.addEventListener('click', confirmOutOfStockModal);
+  outOfStockOverlay.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' || e.key === 'Escape') {
+      e.preventDefault();
+      confirmOutOfStockModal();
+    }
+  });
+
+  function clearItemEntryFields(keepBarcode = false) {
+    if (!keepBarcode) itemBarcodeInput.value = '';
+    salePriceInput.value = '';
+    saleQtyInput.value = '';
+    selectedCatalogProduct = null;
+    if (stockQtyValueEl) stockQtyValueEl.textContent = '0';
+  }
+
+  function hideSuggestions() {
+    suggestionsBox.style.display = 'none';
+    suggestionsBox.innerHTML = '';
+    currentFilteredProducts = [];
+    activeSuggestionIndex = -1;
+  }
+
+  function matchFirestoreProduct(queryText) {
+    const q = (queryText || '').trim().toLowerCase();
+    if (!q || !Array.isArray(window.firebaseProducts)) return null;
+
+    return window.firebaseProducts.find(p => {
+      const name = String(p.name || '').trim().toLowerCase();
+      const barcode = String(p.barcode || '').trim().toLowerCase();
+      const productId = String(p.productId || '').trim().toLowerCase();
+      const docId = String(p.id || '').trim().toLowerCase();
+      return name === q || barcode === q || productId === q || docId === q;
+    }) || null;
+  }
+
+  function searchMatchingProducts(queryText) {
+    const q = (queryText || '').trim().toLowerCase();
+    if (!q || !Array.isArray(window.firebaseProducts)) return [];
+
+    return window.firebaseProducts.filter(p => {
+      const name = String(p.name || '').trim().toLowerCase();
+      const barcode = String(p.barcode || '').trim().toLowerCase();
+      const productId = String(p.productId || '').trim().toLowerCase();
+      const docId = String(p.id || '').trim().toLowerCase();
+      return (
+        barcode.startsWith(q) ||
+        productId.startsWith(q) ||
+        name.includes(q) ||
+        barcode.includes(q) ||
+        productId.includes(q) ||
+        docId.includes(q)
+      );
+    });
+  }
+
+  function populateSelectedProductForQty(product) {
+    if (!product) return;
+    selectedCatalogProduct = product;
+    if (product.name) {
+      itemBarcodeInput.value = product.name;
+    } else if (product.barcode || product.productId) {
+      itemBarcodeInput.value = product.barcode || product.productId;
+    }
+
+    if (product.price !== undefined && product.price !== null && !isNaN(Number(product.price))) {
+      salePriceInput.value = Number(product.price);
+    } else {
+      salePriceInput.value = '';
+    }
+
+    if (stockQtyValueEl) {
+      stockQtyValueEl.textContent = String(getProductStockQty(product));
+    }
+
+    hideSuggestions();
+    saleQtyInput.focus();
+    saleQtyInput.select();
+  }
+
+  function appendItemRow(description, rate, qty, productObj) {
+    const amount = rate * qty;
+    const tr = document.createElement('tr');
+    const slNo = productTableBody.children.length + 1;
+    tr.dataset.productId = productObj && productObj.id ? String(productObj.id) : '';
+    tr.dataset.soldQty = String(qty);
+
+    tr.innerHTML = `
+      <td>${slNo}</td>
+      <td class="description">${description}</td>
+      <td class="qty">${qty}</td>
+      <td class="rate">${rate.toFixed(2)}</td>
+      <td class="amount">${amount.toFixed(2)}</td>
+      <td><button class="delete-btn">Delete</button></td>
+    `;
+    productTableBody.appendChild(tr);
+    tr.querySelector('.delete-btn').addEventListener('click', deleteRow);
+
+    if (productObj) {
+      const currentStock = getProductStockQty(productObj);
+      setProductStockQty(productObj, currentStock - qty);
+    }
+
+    updateSummary();
+  }
+
+  function renderSuggestions(matches) {
+    currentFilteredProducts = matches;
+    activeSuggestionIndex = -1;
+
+    if (!matches.length) {
+      hideSuggestions();
+      return;
+    }
+
+    suggestionsBox.innerHTML = matches.map((p, idx) => {
+      const code = p.barcode || p.productId || '';
+      const name = p.name || code || 'Unnamed Product';
+      const stock = getProductStockQty(p);
+      const price = p.price !== undefined ? Number(p.price).toFixed(2) : '0.00';
+      return `
+        <div class="barcode-suggestion-item" data-index="${idx}">
+          <span>${name}</span>
+          <span class="sug-meta">${code ? `[${code}] ` : ''}Qty:${stock} | ${price}৳</span>
+        </div>
+      `;
+    }).join('');
+
+    suggestionsBox.style.display = 'block';
+
+    suggestionsBox.querySelectorAll('.barcode-suggestion-item').forEach(el => {
+      el.addEventListener('mousedown', function(e) {
+        e.preventDefault();
+        const idx = Number(this.dataset.index);
+        if (currentFilteredProducts[idx]) {
+          populateSelectedProductForQty(currentFilteredProducts[idx]);
+        }
+      });
+    });
+  }
+
+  function highlightSuggestion(index) {
+    const items = suggestionsBox.querySelectorAll('.barcode-suggestion-item');
+    items.forEach((el, idx) => {
+      el.classList.toggle('active', idx === index);
+      if (idx === index) {
+        el.scrollIntoView({ block: 'nearest' });
+        const selectedProd = currentFilteredProducts[idx];
+        if (selectedProd) {
+          if (selectedProd.price !== undefined && selectedProd.price !== null) {
+            salePriceInput.value = Number(selectedProd.price);
+          }
+          if (stockQtyValueEl) {
+            stockQtyValueEl.textContent = String(getProductStockQty(selectedProd));
+          }
+        }
+      }
+    });
+  }
+
+  itemBarcodeInput.addEventListener('input', function() {
+    const rawVal = itemBarcodeInput.value.trim();
+    selectedCatalogProduct = null;
+
+    if (!rawVal) {
+      clearItemEntryFields(true);
+      hideSuggestions();
+      return;
+    }
+
+    const matches = searchMatchingProducts(rawVal);
+    if (matches.length > 0) {
+      renderSuggestions(matches);
+      const exact = matchFirestoreProduct(rawVal);
+      if (exact) {
+        selectedCatalogProduct = exact;
+        if (exact.price !== undefined && exact.price !== null) {
+          salePriceInput.value = Number(exact.price);
+        }
+        if (stockQtyValueEl) {
+          stockQtyValueEl.textContent = String(getProductStockQty(exact));
+        }
+      } else {
+        salePriceInput.value = '';
+        if (stockQtyValueEl) stockQtyValueEl.textContent = '0';
+      }
+    } else {
+      hideSuggestions();
+      salePriceInput.value = '';
+      if (stockQtyValueEl) stockQtyValueEl.textContent = '0';
+    }
+  });
+
+  itemBarcodeInput.addEventListener('blur', function() {
+    setTimeout(hideSuggestions, 150);
+  });
+
+  itemBarcodeInput.addEventListener('keydown', function(e) {
+    const isListOpen = suggestionsBox.style.display === 'block' && currentFilteredProducts.length > 0;
+
+    if (e.key === 'ArrowDown' && isListOpen) {
+      e.preventDefault();
+      activeSuggestionIndex = (activeSuggestionIndex + 1) % currentFilteredProducts.length;
+      highlightSuggestion(activeSuggestionIndex);
+      return;
+    }
+
+    if (e.key === 'ArrowUp' && isListOpen) {
+      e.preventDefault();
+      activeSuggestionIndex = (activeSuggestionIndex - 1 + currentFilteredProducts.length) % currentFilteredProducts.length;
+      highlightSuggestion(activeSuggestionIndex);
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      hideSuggestions();
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      if (isListOpen && activeSuggestionIndex >= 0 && currentFilteredProducts[activeSuggestionIndex]) {
+        populateSelectedProductForQty(currentFilteredProducts[activeSuggestionIndex]);
+        return;
+      }
+
+      const typedVal = itemBarcodeInput.value.trim();
+      if (!typedVal) return;
+
+      const exact = matchFirestoreProduct(typedVal);
+      if (exact) {
+        populateSelectedProductForQty(exact);
+        return;
+      }
+
+      hideSuggestions();
+      openOutOfStockModal('This item is not in stock.');
+    }
+  });
+
+  function updateSummary() {
+    let totalQty = 0;
+    let totalAmount = 0;
+
+    productTableBody.querySelectorAll('tr').forEach((row, idx) => {
+      row.children[0].textContent = idx + 1;
+      const qty = parseFloat(row.querySelector('.qty').textContent) || 0;
+      const amount = parseFloat(row.querySelector('.amount').textContent) || 0;
+      totalQty += qty;
+      totalAmount += amount;
+    });
+
+    totalQtyElem.textContent = totalQty;
+    totalAmountElem.textContent = totalAmount.toFixed(2);
+    updateDiscountAndSubTotal();
+  }
+
+  function updateDiscountAndSubTotal() {
+    const total = parseFloat(totalAmountElem.textContent) || 0;
+    const vatPercent = parseFloat(vatPercentInput.value) || 0;
+    const vatAmount = (total * vatPercent) / 100;
+    const discountPercent = parseFloat(discountPercentInput.value) || 0;
+    const discountAmount = (total * discountPercent) / 100;
+    const subTotal = total + vatAmount - discountAmount;
+
+    vatAmountElem.textContent = vatAmount.toFixed(2);
+    discountAmountElem.textContent = discountAmount.toFixed(2);
+    subTotalElem.textContent = subTotal.toFixed(2);
+  }
+
+  function deleteRow(event) {
+    const btn = event.target;
+    const row = btn.closest('tr');
+    const prodId = row.dataset.productId;
+    const soldQty = parseFloat(row.dataset.soldQty) || 0;
+
+    if (prodId && soldQty > 0 && Array.isArray(window.firebaseProducts)) {
+      const prod = window.firebaseProducts.find(p => String(p.id) === String(prodId));
+      if (prod) {
+        setProductStockQty(prod, getProductStockQty(prod) + soldQty);
+      }
+    }
+
+    row.remove();
+    updateSummary();
+  }
+
+  salePriceInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      saleQtyInput.focus();
+    }
+  });
+
+  saleQtyInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+
+      const description = itemBarcodeInput.value.trim();
+      const rate = parseFloat(salePriceInput.value);
+      const qty = parseInt(saleQtyInput.value, 10);
+
+      if (!description) {
+        itemBarcodeInput.focus();
+        return;
+      }
+      if (isNaN(rate) || rate < 0) {
+        salePriceInput.focus();
+        return;
+      }
+      if (isNaN(qty) || qty < 1) {
+        saleQtyInput.focus();
+        return;
+      }
+
+      const found = selectedCatalogProduct || matchFirestoreProduct(description);
+      appendItemRow(description, rate, qty, found);
+
+      clearItemEntryFields(false);
+      hideSuggestions();
+      itemBarcodeInput.focus();
+    }
+  });
+
+  vatPercentInput.addEventListener('input', updateDiscountAndSubTotal);
+  discountPercentInput.addEventListener('input', updateDiscountAndSubTotal);
+</script>
+<script>
+  document.getElementById('vatInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('discountPercent').focus();
+    }
+  });
+
+  document.getElementById('discountPercent').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('customerId').focus();
+    }
+  });
+
+  document.getElementById('customerId').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('customerMobile').focus();
+    }
+  });
+
+  document.getElementById('customerMobile').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('customerName').focus();
+    }
+  });
+
+  document.getElementById('customerName').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('customerAddress').focus();
+    }
+  });
+
+  document.getElementById('customerAddress').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      document.getElementById('itemBarcode').focus();
+    }
+  });
+</script>
+
+<script type="module">
+  import { db } from './assets/firebase-config.js';
+  import {
+    collection,
+    doc,
+    getDocs,
+    addDoc,
+    updateDoc
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+  async function loadProductsFromFirestore() {
+    try {
+      const snap = await getDocs(collection(db, "products"));
+      const products = [];
+      snap.forEach((docSnap) => {
+        products.push({
+          id: docSnap.id,
+          ...docSnap.data()
+        });
+      });
+      window.firebaseProducts = products;
+    } catch (err) {
+      console.error("Failed to load products:", err);
+    }
+  }
+
+  async function deductSoldStockInFirestore() {
+    const rows = Array.from(document.querySelectorAll('#productTable tbody tr'));
+    const deductionMap = new Map();
+
+    rows.forEach(row => {
+      const prodId = row.dataset.productId;
+      const soldQty = parseFloat(row.dataset.soldQty) || 0;
+      if (prodId && soldQty > 0) {
+        deductionMap.set(prodId, (deductionMap.get(prodId) || 0) + soldQty);
+      }
+    });
+
+    for (const [prodId, soldTotal] of deductionMap.entries()) {
+      const prod = (window.firebaseProducts || []).find(p => String(p.id) === String(prodId));
+      if (prod) {
+        const key = getStockFieldKey(prod);
+        const updatedQty = Math.max(0, getProductStockQty(prod));
+        await updateDoc(doc(db, "products", prodId), {
+          [key]: updatedQty
+        });
+      }
+    }
+  }
+
+  async function syncInvoicesFromFirestore() {
+    const snap = await getDocs(collection(db, "invoices"));
+    const allDocs = [];
+    snap.forEach((docSnap) => {
+      allDocs.push({
+        id: docSnap.id,
+        ...docSnap.data()
+      });
+    });
+
+    allDocs.sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0));
+
+    if (allDocs.length > 0) {
+      nextCustomerSerial = allDocs.length + 1;
+      setCustomerSerialNumber(nextCustomerSerial);
+
+      nextInvoiceSerial = allDocs.length + 1;
+      generateInvoiceNumber(nextInvoiceSerial);
+
+      const latest = allDocs[allDocs.length - 1];
+      window.recentInvoiceNumber = latest.invoiceNumber || '';
+    }
+    return { allDocs, latestNo: window.recentInvoiceNumber };
+  }
+
+  loadProductsFromFirestore();
+  syncInvoicesFromFirestore().catch((err) => console.error("Failed to sync invoices:", err));
+
+  window.refreshRecentInvoiceFromFirebase = async function() {
+    const { latestNo } = await syncInvoicesFromFirestore();
+    return latestNo;
+  };
+
+  window.saveAndPrintInvoice = async function(paymentMethod, cardNumber, manualAmount) {
+    const { firestoreDoc, viewData } = collectInvoicePayload(paymentMethod, cardNumber, manualAmount);
+    const html = renderInvoiceHtml(viewData);
+
+    try {
+      await deductSoldStockInFirestore();
+      await addDoc(collection(db, "invoices"), firestoreDoc);
+      window.recentInvoiceNumber = firestoreDoc.invoiceNumber;
+      nextInvoiceSerial += 1;
+      generateInvoiceNumber(nextInvoiceSerial);
+    } catch (err) {
+      console.error("Error saving invoice:", err);
+      alert("Unable to save invoice: " + err.message);
+    }
+
+    openPrintPopup(html, true);
+  };
+
+  window.printInvoiceByNumberFromFirebase = async function(queryValue) {
+    const target = String(queryValue || '').trim().toLowerCase();
+    if (!target) {
+      alert("Please enter an Invoice Number.");
+      return;
+    }
+
+    try {
+      const { allDocs } = await syncInvoicesFromFirestore();
+      let matchedDoc = null;
+
+      for (let i = allDocs.length - 1; i >= 0; i--) {
+        const d = allDocs[i] || {};
+        const invNo = String(d.invoiceNumber || '').trim().toLowerCase();
+        if (invNo === target) {
+          matchedDoc = d;
+          break;
+        }
+      }
+
+      if (!matchedDoc) {
+        alert(`No invoice found for Invoice Number "${queryValue.trim()}".`);
+        return;
+      }
+
+      const rowsData = (matchedDoc.items || []).map((item) => ({
+        description: item.description || '',
+        qty: item.qty ?? 0,
+        rate: Number(item.rate || 0).toFixed(2),
+        amount: Number(item.amount || 0).toFixed(2)
+      }));
+
+      const viewData = {
+        invoiceNumber: matchedDoc.invoiceNumber || 'N/A',
+        invoiceDate: matchedDoc.invoiceDate || `${matchedDoc.date || ''} ${matchedDoc.time || ''}`.trim(),
+        customerName: matchedDoc.customerName || '',
+        customerMobile: matchedDoc.customerMobile || '',
+        customerAddress: matchedDoc.customerAddress || '',
+        paymentMethod: matchedDoc.paymentSelectValue || '',
+        cardNumber: matchedDoc.cardNumber || '',
+        manualAmount: matchedDoc.manualAmount ?? '',
+        remarks: matchedDoc.remarks || '',
+        rowsData,
+        totalQty: matchedDoc.totalQty ?? 0,
+        totalAmount: Number(matchedDoc.totalAmount || 0).toFixed(2),
+        vatPercent: matchedDoc.vatPercent ?? 0,
+        vatAmount: Number(matchedDoc.vatAmount || 0).toFixed(2),
+        discountPercent: matchedDoc.discountPercent ?? 0,
+        discountAmount: Number(matchedDoc.discountAmount || 0).toFixed(2),
+        subTotal: Number(matchedDoc.subTotal || 0).toFixed(2)
+      };
+
+      const html = renderInvoiceHtml(viewData);
+      openPrintPopup(html, false);
+    } catch (err) {
+      console.error("Reprint error:", err);
+      alert("Unable to reprint invoice: " + err.message);
+    }
+  };
+</script>
+
+<!-- 🔻 Smart Footer (Left - Center - Right) 🔻 -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+<footer id="smart-footer">
+  <div class="footer-left">
+    <span><i class="fas fa-layer-group" style="color:#1abc9c;"></i> System by: <strong>Tech BD IT Solutions</strong></span>
+  </div>
+
+  <div class="footer-center">
+    <span><i class="fas fa-globe"></i> <a href="https://www-tbdits.github.io/techbditsolutions.com" target="_blank">www.techbditsolutions.com</a></span>
+      <span class=""><i class="fas fa-map-marker-alt"></i> Dhaka | Bangladesh</span>
+  </div>
+
+  <div class="footer-right">
+    <span><i class="fas fa-headset" style="color:#2ecc71;"></i> 09638665205</span>
+    <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801323056735</span>
+    <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801516-573873</span>
+  </div>
+</footer>
+
+</body>
+</html>
