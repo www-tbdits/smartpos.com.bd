@@ -745,7 +745,7 @@ html, body {
   <!--  ✅⤵🔰Company Info ✅⤵🔰 -->
   <div>
     <h2>TECH BD IT SOLUTIONS </h2>
-    <p> Dhaka -1205  | Bangladesh</p>
+    <p> Dhaka 1205, Bangladesh</p>
     <p> 09638665205 | +8801516-573873 |+8801323056735</p>
 
 <!-- ✅  Date&Time ✅ -->
@@ -1111,7 +1111,7 @@ let currentFilteredProducts = [];
 let activeSuggestionIndex = -1;
 let selectedCatalogProduct = null;
 let smartConfirmResolver = null;
-let smartSelectedChoice = true; // true = Yes (default), false = No
+let smartSelectedChoice = true;
 
 function updateSmartChoiceUI() {
   if (smartSelectedChoice) {
@@ -1191,29 +1191,14 @@ function getCombinedCustomerName(customer) {
 
 function isCustomerActive(customer) {
   if (!customer) return false;
-  const statusVal = String(customer.status || '').trim().toUpperCase();
-  return statusVal === 'ACTIVE';
+  return String(customer.status || '').trim().toUpperCase() === 'ACTIVE';
 }
 
 function extractCustomerDiscountPercent(customer) {
   if (!customer || !isCustomerActive(customer)) return 0;
-  const candidates = [
-    customer.discount,
-    customer.discountPercent,
-    customer.discountPercentage,
-    customer.customerDiscount,
-    customer.discountRate
-  ];
-  for (const val of candidates) {
-    if (val !== undefined && val !== null && val !== '') {
-      const cleaned = String(val).replace('%', '').trim();
-      const num = parseFloat(cleaned);
-      if (!isNaN(num)) {
-        return num;
-      }
-    }
-  }
-  return 0;
+  const raw = customer.discount ?? customer.discountPercent ?? customer.discountPercentage ?? 0;
+  const num = parseFloat(String(raw).replace('%', '').trim());
+  return isNaN(num) ? 0 : num;
 }
 
 function findCustomerByMobile(mobileText) {
@@ -1680,8 +1665,7 @@ generateCustomerID();
       if (matchedCustomer) {
         customerNameInput.value = getCombinedCustomerName(matchedCustomer);
         customerAddressInput.value = matchedCustomer.address || matchedCustomer.shippingAddress || '';
-        const custDiscount = extractCustomerDiscountPercent(matchedCustomer);
-        discountPercentInput.value = custDiscount;
+        discountPercentInput.value = extractCustomerDiscountPercent(matchedCustomer);
         updateDiscountAndSubTotal();
         itemBarcodeInput.focus();
       } else {
@@ -1719,7 +1703,8 @@ generateCustomerID();
           await window.saveCustomerToFirebase({
             firstName: nameVal,
             contact: mobileVal,
-            address: addressVal
+            address: addressVal,
+            createdAtMs: Date.now()
           });
         }
       }
@@ -1777,32 +1762,8 @@ generateCustomerID();
 
   window.saveCustomerToFirebase = async function(customerPayload) {
     try {
-      const nowMs = Date.now();
-      const customerDoc = {
-        address: customerPayload.address || "",
-        cardNo: "",
-        city: "",
-        contact: customerPayload.contact || "",
-        country: "",
-        createdAtMs: nowMs,
-        customerType: "",
-        discount: "",
-        email: "",
-        firstName: customerPayload.firstName || "",
-        gender: "",
-        lastName: "",
-        shippingAddress: "",
-        status: "",
-        store: "",
-        updatedAtMs: nowMs
-      };
-
-      const docRef = await addDoc(collection(db, "customers"), customerDoc);
-
-      const record = {
-        id: docRef.id,
-        ...customerDoc
-      };
+      const docRef = await addDoc(collection(db, "customers"), customerPayload);
+      const record = { id: docRef.id, ...customerPayload };
       window.firebaseCustomers = Array.isArray(window.firebaseCustomers)
         ? [...window.firebaseCustomers, record]
         : [record];
@@ -1965,10 +1926,9 @@ generateCustomerID();
   </div>
 
   <div class="footer-right">
-    <span><i class="fas fa-headset" style="color:#2ecc71;"></i>09638665205</span>
+    <span><i class="fas fa-headset" style="color:#2ecc71;"></i> 09638665205</span>
     <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801323056735 | +8801516-573873</span>
   </div>
 </footer>
-
 </body>
 </html>
