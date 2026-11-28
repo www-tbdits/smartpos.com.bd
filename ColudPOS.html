@@ -592,6 +592,84 @@ html, body {
   background: #16324F;
 }
 
+/* Smart Confirm Popup (Customer Add & Print Invoice) */
+#smartConfirmPopupOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 56, 97, 0.35);
+  z-index: 7000;
+  justify-content: center;
+  align-items: center;
+}
+
+#smartConfirmPopupCard {
+  background: #ffffff;
+  color: #2c3e50;
+  font-family: 'Times New Roman', Times, serif;
+  width: 380px;
+  padding: 18px 22px;
+  border: 1px solid #0B3861;
+  border-top: 4px solid #27ae60;
+  border-radius: 5px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  text-align: center;
+}
+
+#smartConfirmPopupTitle {
+  margin: 0 0 10px 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #0B3861;
+}
+
+#smartConfirmPopupMessage {
+  font-size: 16px;
+  margin: 0 0 18px 0;
+  color: #2c3e50;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.smart-confirm-btn-row {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.smart-confirm-btn {
+  min-width: 90px;
+  padding: 7px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: 'Times New Roman', Times, serif;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.15s ease;
+}
+
+#smartConfirmYesBtn {
+  background: #27ae60;
+  color: #ffffff;
+}
+
+#smartConfirmNoBtn {
+  background: #e74c3c;
+  color: #ffffff;
+}
+
+.smart-confirm-btn.selected {
+  outline: 3px solid #0B3861;
+  outline-offset: 2px;
+  transform: scale(1.04);
+  box-shadow: 0 4px 12px rgba(11, 56, 97, 0.3);
+}
+
+.smart-confirm-btn:not(.selected) {
+  opacity: 0.72;
+}
+
   #customer-info {
     max-width: 100%;
     background: white;
@@ -667,7 +745,7 @@ html, body {
   <!--  ✅⤵🔰Company Info ✅⤵🔰 -->
   <div>
     <h2>TECH BD IT SOLUTIONS </h2>
-    <p> Dhaka 1205, Bangladesh</p>
+    <p> Dhaka -1205  | Bangladesh</p>
     <p> 09638665205 | +8801516-573873 |+8801323056735</p>
 
 <!-- ✅  Date&Time ✅ -->
@@ -908,12 +986,25 @@ html, body {
   </div>
 </div>
 
+<!-- Smart Confirmation Popup (Yes / No with Arrow Keys & Enter) -->
+<div id="smartConfirmPopupOverlay">
+  <div id="smartConfirmPopupCard">
+    <h4 id="smartConfirmPopupTitle">Confirmation</h4>
+    <p id="smartConfirmPopupMessage">Are you sure?</p>
+    <div class="smart-confirm-btn-row">
+      <button type="button" id="smartConfirmYesBtn" class="smart-confirm-btn selected">Yes</button>
+      <button type="button" id="smartConfirmNoBtn" class="smart-confirm-btn">No</button>
+    </div>
+  </div>
+</div>
+
 <!-- আলাদা করা ২টি ফাইল এখানে যুক্ত করা হয়েছে -->
 <script src="payment-popup.js"></script>
 <script src="invoice-template.js"></script>
 
 <script>
 window.firebaseProducts = [];
+window.firebaseCustomers = [];
 window.recentInvoiceNumber = '';
 
 function reprintInvoice() {
@@ -995,6 +1086,17 @@ function scrollToBottom() {
   const outOfStockMsgEl = document.getElementById('outOfStockPopupMsg');
   const outOfStockOkBtn = document.getElementById('outOfStockOkBtn');
 
+  const smartConfirmOverlay = document.getElementById('smartConfirmPopupOverlay');
+  const smartConfirmTitleEl = document.getElementById('smartConfirmPopupTitle');
+  const smartConfirmMsgEl = document.getElementById('smartConfirmPopupMessage');
+  const smartConfirmYesBtn = document.getElementById('smartConfirmYesBtn');
+  const smartConfirmNoBtn = document.getElementById('smartConfirmNoBtn');
+
+  const customerIdInput = document.getElementById('customerId');
+  const customerMobileInput = document.getElementById('customerMobile');
+  const customerNameInput = document.getElementById('customerName');
+  const customerAddressInput = document.getElementById('customerAddress');
+
   const totalQtyElem = document.getElementById('totalQty');
   const totalAmountElem = document.getElementById('totalAmount');
   const vatPercentInput = document.getElementById('vatInput');
@@ -1008,6 +1110,144 @@ let nextInvoiceSerial = 1;
 let currentFilteredProducts = [];
 let activeSuggestionIndex = -1;
 let selectedCatalogProduct = null;
+let smartConfirmResolver = null;
+let smartSelectedChoice = true; // true = Yes (default), false = No
+
+function updateSmartChoiceUI() {
+  if (smartSelectedChoice) {
+    smartConfirmYesBtn.classList.add('selected');
+    smartConfirmNoBtn.classList.remove('selected');
+    smartConfirmYesBtn.focus();
+  } else {
+    smartConfirmNoBtn.classList.add('selected');
+    smartConfirmYesBtn.classList.remove('selected');
+    smartConfirmNoBtn.focus();
+  }
+}
+
+function openSmartYesNoPopup(titleText, messageText, defaultYes = true) {
+  return new Promise((resolve) => {
+    smartConfirmResolver = resolve;
+    smartSelectedChoice = Boolean(defaultYes);
+    smartConfirmTitleEl.textContent = titleText || 'Confirmation';
+    smartConfirmMsgEl.textContent = messageText || 'Are you sure?';
+    smartConfirmOverlay.style.display = 'flex';
+    updateSmartChoiceUI();
+  });
+}
+
+function finishSmartYesNoPopup(choiceValue) {
+  if (smartConfirmOverlay.style.display !== 'flex') return;
+  smartConfirmOverlay.style.display = 'none';
+  const resolver = smartConfirmResolver;
+  smartConfirmResolver = null;
+  if (typeof resolver === 'function') {
+    resolver(Boolean(choiceValue));
+  }
+}
+
+smartConfirmYesBtn.addEventListener('click', function() {
+  smartSelectedChoice = true;
+  finishSmartYesNoPopup(true);
+});
+
+smartConfirmNoBtn.addEventListener('click', function() {
+  smartSelectedChoice = false;
+  finishSmartYesNoPopup(false);
+});
+
+smartConfirmOverlay.addEventListener('keydown', function(e) {
+  if (smartConfirmOverlay.style.display !== 'flex') return;
+
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    smartSelectedChoice = true;
+    updateSmartChoiceUI();
+  } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+    e.preventDefault();
+    smartSelectedChoice = false;
+    updateSmartChoiceUI();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    finishSmartYesNoPopup(smartSelectedChoice);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    finishSmartYesNoPopup(false);
+  }
+});
+
+function normalizePhoneNumber(raw) {
+  return String(raw || '').replace(/[^0-9]/g, '').trim();
+}
+
+function getCombinedCustomerName(customer) {
+  if (!customer) return '';
+  const fName = String(customer.firstName || '').trim();
+  const lName = String(customer.lastName || '').trim();
+  const combined = `${fName} ${lName}`.trim();
+  if (combined) return combined;
+  return String(customer.name || customer.customerName || '').trim();
+}
+
+function isCustomerActive(customer) {
+  if (!customer) return false;
+  const statusVal = String(customer.status || '').trim().toUpperCase();
+  return statusVal === 'ACTIVE';
+}
+
+function extractCustomerDiscountPercent(customer) {
+  if (!customer || !isCustomerActive(customer)) return 0;
+  const candidates = [
+    customer.discount,
+    customer.discountPercent,
+    customer.discountPercentage,
+    customer.customerDiscount,
+    customer.discountRate
+  ];
+  for (const val of candidates) {
+    if (val !== undefined && val !== null && val !== '') {
+      const cleaned = String(val).replace('%', '').trim();
+      const num = parseFloat(cleaned);
+      if (!isNaN(num)) {
+        return num;
+      }
+    }
+  }
+  return 0;
+}
+
+function findCustomerByMobile(mobileText) {
+  const rawTrimmed = String(mobileText || '').trim().toLowerCase();
+  const normalizedInput = normalizePhoneNumber(mobileText);
+  if (!rawTrimmed && !normalizedInput) return null;
+
+  const list = Array.isArray(window.firebaseCustomers) ? window.firebaseCustomers : [];
+  return list.find((c) => {
+    const rawContact = c.contact || c.mobile || c.phone || c.mobileNumber || '';
+    const cMobileRaw = String(rawContact).trim().toLowerCase();
+    const cMobileNorm = normalizePhoneNumber(rawContact);
+    return (
+      (cMobileRaw && cMobileRaw === rawTrimmed) ||
+      (normalizedInput && cMobileNorm && cMobileNorm === normalizedInput)
+    );
+  }) || null;
+}
+
+async function promptPrintInvoiceFlow() {
+  const shouldPrintNow = await openSmartYesNoPopup(
+    'Print Invoice',
+    'Do you want to print the invoice now?',
+    true
+  );
+
+  if (shouldPrintNow) {
+    if (typeof openPaymentPopup === 'function') {
+      openPaymentPopup();
+    }
+  } else {
+    itemBarcodeInput.focus();
+  }
+}
 
 function generateInvoiceNumber(serialNumber = nextInvoiceSerial) {
   const now = new Date();
@@ -1420,10 +1660,35 @@ generateCustomerID();
     }
   });
 
-  document.getElementById('customerMobile').addEventListener('keydown', function(e) {
+  document.getElementById('customerMobile').addEventListener('keydown', async function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      document.getElementById('customerName').focus();
+      const mobileVal = customerMobileInput.value.trim();
+
+      if (!mobileVal) {
+        customerNameInput.focus();
+        return;
+      }
+
+      if (typeof window.refreshCustomersFromFirebase === 'function') {
+        try {
+          await window.refreshCustomersFromFirebase();
+        } catch (_) {}
+      }
+
+      const matchedCustomer = findCustomerByMobile(mobileVal);
+      if (matchedCustomer) {
+        customerNameInput.value = getCombinedCustomerName(matchedCustomer);
+        customerAddressInput.value = matchedCustomer.address || matchedCustomer.shippingAddress || '';
+        const custDiscount = extractCustomerDiscountPercent(matchedCustomer);
+        discountPercentInput.value = custDiscount;
+        updateDiscountAndSubTotal();
+        itemBarcodeInput.focus();
+      } else {
+        customerNameInput.value = '';
+        customerAddressInput.value = '';
+        customerNameInput.focus();
+      }
     }
   });
 
@@ -1434,10 +1699,32 @@ generateCustomerID();
     }
   });
 
-  document.getElementById('customerAddress').addEventListener('keydown', function(e) {
+  document.getElementById('customerAddress').addEventListener('keydown', async function(e) {
     if (e.key === 'Enter') {
       e.preventDefault();
-      document.getElementById('itemBarcode').focus();
+      const mobileVal = customerMobileInput.value.trim();
+      const nameVal = customerNameInput.value.trim();
+      const addressVal = customerAddressInput.value.trim();
+
+      const existing = mobileVal ? findCustomerByMobile(mobileVal) : null;
+
+      if (!existing && (mobileVal || nameVal || addressVal)) {
+        const shouldAdd = await openSmartYesNoPopup(
+          'Add Customer',
+          'Do you want to add this customer to the database?',
+          true
+        );
+
+        if (shouldAdd && typeof window.saveCustomerToFirebase === 'function') {
+          await window.saveCustomerToFirebase({
+            firstName: nameVal,
+            contact: mobileVal,
+            address: addressVal
+          });
+        }
+      }
+
+      await promptPrintInvoiceFlow();
     }
   });
 </script>
@@ -1467,6 +1754,65 @@ generateCustomerID();
       console.error("Failed to load products:", err);
     }
   }
+
+  async function loadCustomersFromFirestore() {
+    try {
+      const snap = await getDocs(collection(db, "customers"));
+      const customers = [];
+      snap.forEach((docSnap) => {
+        customers.push({
+          id: docSnap.id,
+          ...docSnap.data()
+        });
+      });
+      window.firebaseCustomers = customers;
+      return customers;
+    } catch (err) {
+      console.error("Failed to load customers:", err);
+      return window.firebaseCustomers || [];
+    }
+  }
+
+  window.refreshCustomersFromFirebase = loadCustomersFromFirestore;
+
+  window.saveCustomerToFirebase = async function(customerPayload) {
+    try {
+      const nowMs = Date.now();
+      const customerDoc = {
+        address: customerPayload.address || "",
+        cardNo: "",
+        city: "",
+        contact: customerPayload.contact || "",
+        country: "",
+        createdAtMs: nowMs,
+        customerType: "",
+        discount: "",
+        email: "",
+        firstName: customerPayload.firstName || "",
+        gender: "",
+        lastName: "",
+        shippingAddress: "",
+        status: "",
+        store: "",
+        updatedAtMs: nowMs
+      };
+
+      const docRef = await addDoc(collection(db, "customers"), customerDoc);
+
+      const record = {
+        id: docRef.id,
+        ...customerDoc
+      };
+      window.firebaseCustomers = Array.isArray(window.firebaseCustomers)
+        ? [...window.firebaseCustomers, record]
+        : [record];
+      return record;
+    } catch (err) {
+      console.error("Failed to save customer:", err);
+      alert("Unable to save customer: " + err.message);
+      return null;
+    }
+  };
 
   async function deductSoldStockInFirestore() {
     const rows = Array.from(document.querySelectorAll('#productTable tbody tr'));
@@ -1518,6 +1864,7 @@ generateCustomerID();
   }
 
   loadProductsFromFirestore();
+  loadCustomersFromFirestore();
   syncInvoicesFromFirestore().catch((err) => console.error("Failed to sync invoices:", err));
 
   window.refreshRecentInvoiceFromFirebase = async function() {
@@ -1618,9 +1965,8 @@ generateCustomerID();
   </div>
 
   <div class="footer-right">
-    <span><i class="fas fa-headset" style="color:#2ecc71;"></i> 09638665205</span>
-    <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801323056735</span>
-    <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801516-573873</span>
+    <span><i class="fas fa-headset" style="color:#2ecc71;"></i>09638665205</span>
+    <span><i class="fas fa-phone-alt" style="color:#2ecc71;"></i> +8801323056735 | +8801516-573873</span>
   </div>
 </footer>
 
