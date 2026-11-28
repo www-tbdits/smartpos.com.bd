@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Product Entry</title>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <style>
   body {
     font-family: "Times New Roman", Times, serif;
@@ -21,7 +22,7 @@
     color: white;
     padding: 5px 5px;
     text-align: left;
-    font-size: 00px;
+    font-size: 0px;
     font-weight: bold;
     box-shadow: 0 2px 6px rgba(0,0,0,0.15);
   }
@@ -89,17 +90,6 @@
     background: #eef2ff;
   }
 
-  .btn-danger {
-    background: #dc2626;
-    padding: 6px 10px;
-    font-size: 14px;
-    border-radius: 6px;
-  }
-
-  .btn-danger:hover {
-    background: #b91c1c;
-  }
-
   .summary-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -156,7 +146,7 @@
     border-radius: 8px;
     font-family: "Times New Roman", Times, serif;
     font-size: 16px;
-    min-width: 240px;
+    min-width: 260px;
   }
 
   .search-input:focus {
@@ -167,6 +157,8 @@
   .table-wrap {
     width: 100%;
     overflow-x: auto;
+    overflow-y: visible;
+    min-height: 220px;
   }
 
   table {
@@ -180,6 +172,7 @@
     padding: 10px 12px;
     text-align: left;
     font-size: 16px;
+    vertical-align: middle;
   }
 
   th {
@@ -202,7 +195,80 @@
     font-size: 17px;
   }
 
-  /* Add Product Modal */
+  /* Action Dropdown */
+  .action-wrap {
+    position: relative;
+    display: inline-block;
+  }
+
+  .action-btn {
+    background: #3742a1;
+    color: #ffffff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .action-btn:hover {
+    background: #2f358f;
+  }
+
+  .action-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    min-width: 155px;
+    z-index: 1500;
+    overflow: hidden;
+  }
+
+  .action-menu.open {
+    display: block;
+  }
+
+  .action-menu button {
+    width: 100%;
+    background: #ffffff;
+    border: none;
+    border-bottom: 1px solid #f1f5f9;
+    padding: 9px 12px;
+    text-align: left;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 15px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #1f2937;
+  }
+
+  .action-menu button:last-child {
+    border-bottom: none;
+  }
+
+  .action-menu button:hover {
+    background: #eef2ff;
+  }
+
+  .action-menu button.delete-item {
+    color: #dc2626;
+    font-weight: bold;
+  }
+
+  .action-menu button.delete-item:hover {
+    background: #fef2f2;
+  }
+
+  /* Modals */
   .modal-overlay {
     display: none;
     position: fixed;
@@ -219,7 +285,7 @@
     padding: 25px;
     border-radius: 15px;
     width: 100%;
-    max-width: 420px;
+    max-width: 440px;
     box-shadow: 0 4px 15px rgba(0,0,0,0.2);
     position: relative;
   }
@@ -244,13 +310,24 @@
     color: #3742a1;
     font-size: 22px;
     margin-top: 0;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #374151;
+    margin-bottom: 4px;
   }
 
   .form-card input {
     width: 100%;
-    padding: 12px;
-    margin: 8px 0 14px;
+    padding: 10px 12px;
     border: 1px solid #ccc;
     border-radius: 8px;
     font-family: "Times New Roman", Times, serif;
@@ -275,10 +352,52 @@
     font-size: 17px;
     font-weight: bold;
     cursor: pointer;
+    margin-top: 6px;
   }
 
   .form-card button[type="submit"]:hover {
     background: #2f358f;
+  }
+
+  /* Barcode Modal Preview */
+  .barcode-preview-box {
+    border: 1px dashed #9ca3af;
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    background: #fafafa;
+    margin: 14px 0;
+  }
+
+  .barcode-product-title {
+    font-size: 15px;
+    font-weight: bold;
+    margin-bottom: 4px;
+    color: #111827;
+  }
+
+  .barcode-price-line {
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 2px;
+    color: #111827;
+  }
+
+  .print-barcode-btn {
+    width: 100%;
+    padding: 11px;
+    background: #15803d;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .print-barcode-btn:hover {
+    background: #166534;
   }
 
   @media (max-width: 768px) {
@@ -320,7 +439,7 @@
   <div class="products-card">
     <div class="card-header-row">
       <h2>Added Products List</h2>
-      <input type="text" id="productSearch" class="search-input" placeholder="Search product or category...">
+      <input type="text" id="productSearch" class="search-input" placeholder="Search product, barcode or category...">
     </div>
 
     <div class="table-wrap">
@@ -339,12 +458,12 @@
         </thead>
         <tbody id="productsTableBody">
           <tr>
-            <td colspan="7" style="text-align:center; padding:20px;">Loading products...</td>
+            <td colspan="8" style="text-align:center; padding:20px;">Loading products...</td>
           </tr>
         </tbody>
         <tfoot>
           <tr>
-            <td colspan="4">Grand Total</td>
+            <td colspan="5">Grand Total</td>
             <td class="num-col" id="footTotalQty">0</td>
             <td class="num-col" id="footTotalValue">0.00</td>
             <td></td>
@@ -361,22 +480,93 @@
     <button type="button" class="close-modal" id="closeAddModalBtn">&times;</button>
     <h2>Add New Product</h2>
     <form id="productForm">
-      <input type="text" name="productName" placeholder="Product Name" required>
-      <input type="text" name="barcode" placeholder="Barcode" required>
-      <input type="text" name="category" placeholder="Category" required>
-      <input type="number" name="price" placeholder="Price" step="0.01" min="0" required>
-      <input type="number" name="stock" placeholder="Stock Quantity" step="1" min="0" required>
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" name="productName" placeholder="Product Name" required>
+      </div>
+      <div class="form-group">
+        <label>Barcode (Manual)</label>
+        <input type="text" name="barcode" placeholder="Enter Barcode Number (e.g. 894110012345)" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" placeholder="Category" required>
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" name="price" placeholder="Price" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input type="number" name="stock" placeholder="Stock Quantity" step="1" min="0" required>
+      </div>
       <button type="submit" id="submitBtn">Submit</button>
     </form>
   </div>
 </div>
 
+<!-- Edit Product Modal -->
+<div class="modal-overlay" id="editProductModal">
+  <div class="form-card">
+    <button type="button" class="close-modal" id="closeEditModalBtn">&times;</button>
+    <h2>Edit Product</h2>
+    <form id="editProductForm">
+      <input type="hidden" name="docId" id="editDocId">
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" name="productName" id="editProductName" required>
+      </div>
+      <div class="form-group">
+        <label>Barcode</label>
+        <input type="text" name="barcode" id="editBarcode" required>
+      </div>
+      <div class="form-group">
+        <label>Category</label>
+        <input type="text" name="category" id="editCategory" required>
+      </div>
+      <div class="form-group">
+        <label>Price</label>
+        <input type="number" name="price" id="editPrice" step="0.01" min="0" required>
+      </div>
+      <div class="form-group">
+        <label>Stock Quantity</label>
+        <input type="number" name="stock" id="editStock" step="1" min="0" required>
+      </div>
+      <button type="submit" id="updateSubmitBtn">Update Product</button>
+    </form>
+  </div>
+</div>
+
+<!-- Barcode Print Modal -->
+<div class="modal-overlay" id="barcodeModal">
+  <div class="form-card">
+    <button type="button" class="close-modal" id="closeBarcodeModalBtn">&times;</button>
+    <h2>Barcode Label Print</h2>
+    <div class="form-group">
+      <label>Print Copies (Small Sticker Labels)</label>
+      <input type="number" id="barcodeCopies" min="1" max="100" value="1">
+    </div>
+    <div class="barcode-preview-box">
+      <div class="barcode-product-title" id="previewProductName"></div>
+      <svg id="barcodeSvg"></svg>
+      <div class="barcode-price-line" id="previewProductPrice"></div>
+    </div>
+    <button type="button" class="print-barcode-btn" id="confirmPrintBarcodeBtn">🖨 Print Barcode</button>
+  </div>
+</div>
+
 <script>
   window.allProductsList = [];
+  let activeBarcodeProduct = null;
 
   const addModal = document.getElementById('addProductModal');
+  const editModal = document.getElementById('editProductModal');
+  const barcodeModal = document.getElementById('barcodeModal');
+
   const openAddModalBtn = document.getElementById('openAddModalBtn');
   const closeAddModalBtn = document.getElementById('closeAddModalBtn');
+  const closeEditModalBtn = document.getElementById('closeEditModalBtn');
+  const closeBarcodeModalBtn = document.getElementById('closeBarcodeModalBtn');
   const productSearch = document.getElementById('productSearch');
   const productsTableBody = document.getElementById('productsTableBody');
 
@@ -390,10 +580,40 @@
     addModal.style.display = 'none';
   });
 
-  addModal.addEventListener('click', (e) => {
-    if (e.target === addModal) {
-      addModal.style.display = 'none';
+  closeEditModalBtn.addEventListener('click', () => {
+    editModal.style.display = 'none';
+  });
+
+  closeBarcodeModalBtn.addEventListener('click', () => {
+    barcodeModal.style.display = 'none';
+  });
+
+  [addModal, editModal, barcodeModal].forEach((modal) => {
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) {
+        modal.style.display = 'none';
+      }
+    });
+  });
+
+  function closeAllActionMenus() {
+    document.querySelectorAll('.action-menu.open').forEach((menu) => {
+      menu.classList.remove('open');
+    });
+  }
+
+  window.toggleActionMenu = function(event, id) {
+    event.stopPropagation();
+    const targetMenu = document.getElementById(`actionMenu_${id}`);
+    const isAlreadyOpen = targetMenu && targetMenu.classList.contains('open');
+    closeAllActionMenus();
+    if (targetMenu && !isAlreadyOpen) {
+      targetMenu.classList.add('open');
     }
+  };
+
+  document.addEventListener('click', () => {
+    closeAllActionMenus();
   });
 
   function escapeHtml(str) {
@@ -411,8 +631,9 @@
     if (!q) return window.allProductsList;
     return window.allProductsList.filter((item) => {
       const name = String(item.name || '').toLowerCase();
+      const barcode = String(item.barcode || '').toLowerCase();
       const cat = String(item.category || '').toLowerCase();
-      return name.includes(q) || cat.includes(q);
+      return name.includes(q) || barcode.includes(q) || cat.includes(q);
     });
   }
 
@@ -426,7 +647,7 @@
     if (!list.length) {
       productsTableBody.innerHTML = `
         <tr>
-          <td colspan="7" style="text-align:center; padding:20px;">No products found. Click "Add Product" to add one.</td>
+          <td colspan="8" style="text-align:center; padding:20px;">No products found. Click "Add Product" to add one.</td>
         </tr>
       `;
     } else {
@@ -436,17 +657,26 @@
         const rowVal = price * stock;
         totalQty += stock;
         totalValue += rowVal;
+        const safeId = escapeHtml(item.id || '');
 
         return `
           <tr>
             <td>${idx + 1}</td>
             <td>${escapeHtml(item.name || '')}</td>
+            <td>${escapeHtml(item.barcode || '')}</td>
             <td>${escapeHtml(item.category || '')}</td>
             <td class="num-col">${price.toFixed(2)}</td>
             <td class="num-col">${stock}</td>
             <td class="num-col">${rowVal.toFixed(2)}</td>
             <td>
-              <button type="button" class="btn btn-danger" onclick="handleDeleteProduct('${escapeHtml(item.id || '')}')">Delete</button>
+              <div class="action-wrap">
+                <button type="button" class="action-btn" onclick="toggleActionMenu(event, '${safeId}')">Action ▾</button>
+                <div class="action-menu" id="actionMenu_${safeId}">
+                  <button type="button" onclick="openEditProductModal('${safeId}')">✏️ Edit</button>
+                  <button type="button" onclick="openBarcodePrintModal('${safeId}')">🏷 Barcode Print</button>
+                  <button type="button" class="delete-item" onclick="handleDeleteProduct('${safeId}')">🗑 Delete</button>
+                </div>
+              </div>
             </td>
           </tr>
         `;
@@ -460,9 +690,174 @@
     document.getElementById('footTotalValue').textContent = totalValue.toFixed(2);
   };
 
+  window.openEditProductModal = function(docId) {
+    closeAllActionMenus();
+    const product = window.allProductsList.find((p) => p.id === docId);
+    if (!product) return;
+
+    document.getElementById('editDocId').value = product.id;
+    document.getElementById('editProductName').value = product.name || '';
+    document.getElementById('editBarcode').value = product.barcode || '';
+    document.getElementById('editCategory').value = product.category || '';
+    document.getElementById('editPrice').value = Number(product.price || 0);
+    document.getElementById('editStock').value = Number(product.stock || 0);
+
+    editModal.style.display = 'flex';
+  };
+
+  function renderBarcodeIntoSvg(svgElement, codeValue) {
+    const cleanCode = String(codeValue || '').trim();
+    if (!cleanCode) {
+      alert("Barcode number is missing for this product.");
+      return false;
+    }
+    try {
+      JsBarcode(svgElement, cleanCode, {
+        format: "CODE128",
+        width: 1.5,
+        height: 36,
+        displayValue: true,
+        fontSize: 11,
+        margin: 2
+      });
+      return true;
+    } catch (err) {
+      alert("Invalid barcode value: " + cleanCode);
+      return false;
+    }
+  }
+
+  window.openBarcodePrintModal = function(docId) {
+    closeAllActionMenus();
+    const product = window.allProductsList.find((p) => p.id === docId);
+    if (!product) return;
+
+    if (!product.barcode || !String(product.barcode).trim()) {
+      alert("This product has no barcode number. Please click Edit to add a barcode first.");
+      return;
+    }
+
+    activeBarcodeProduct = product;
+    document.getElementById('barcodeCopies').value = 1;
+    document.getElementById('previewProductName').textContent = product.name || '';
+    document.getElementById('previewProductPrice').textContent = `Price: ${Number(product.price || 0).toFixed(2)}`;
+
+    const svgEl = document.getElementById('barcodeSvg');
+    const ok = renderBarcodeIntoSvg(svgEl, product.barcode);
+    if (ok) {
+      barcodeModal.style.display = 'flex';
+    }
+  };
+
+  document.getElementById('confirmPrintBarcodeBtn').addEventListener('click', () => {
+    if (!activeBarcodeProduct) return;
+
+    const copies = Math.max(1, Math.min(100, parseInt(document.getElementById('barcodeCopies').value, 10) || 1));
+    const tempSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const ok = renderBarcodeIntoSvg(tempSvg, activeBarcodeProduct.barcode);
+    if (!ok) return;
+
+    const barcodeSvgMarkup = tempSvg.outerHTML;
+    const prodName = escapeHtml(activeBarcodeProduct.name || '');
+    const prodPrice = Number(activeBarcodeProduct.price || 0).toFixed(2);
+
+    const labelsHtml = Array.from({ length: copies }, () => `
+      <div class="label-sticker">
+        <div class="l-name">${prodName}</div>
+        <div class="l-code">${barcodeSvgMarkup}</div>
+        <div class="l-price">Price: ${prodPrice}</div>
+      </div>
+    `).join('');
+
+    const printWin = window.open("", "_blank", "width=600,height=500");
+    if (!printWin) {
+      alert("Please allow pop-ups to print barcode labels.");
+      return;
+    }
+
+    printWin.document.open();
+    printWin.document.write(`
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <title>Print Barcode - ${prodName}</title>
+        <style>
+          @page {
+            size: 50mm 30mm;
+            margin: 0;
+          }
+          * {
+            box-sizing: border-box;
+          }
+          body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: #fff;
+          }
+          .label-sticker {
+            width: 50mm;
+            height: 30mm;
+            padding: 1.5mm 2mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            page-break-after: always;
+            overflow: hidden;
+          }
+          .label-sticker:last-child {
+            page-break-after: auto;
+          }
+          .l-name {
+            font-size: 7.5pt;
+            font-weight: bold;
+            line-height: 1.15;
+            max-height: 8.5pt;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            width: 100%;
+          }
+          .l-code {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+          }
+          .l-code svg {
+            width: 44mm !important;
+            height: 13mm !important;
+            max-width: 100%;
+          }
+          .l-price {
+            font-size: 7.5pt;
+            font-weight: bold;
+            line-height: 1.1;
+          }
+        </style>
+      </head>
+      <body>
+        ${labelsHtml}
+        <script>
+          window.onload = function() {
+            setTimeout(function() {
+              window.print();
+            }, 200);
+          };
+        <\/script>
+      </body>
+      </html>
+    `);
+    printWin.document.close();
+  });
+
   window.handleDeleteProduct = async function(docId) {
+    closeAllActionMenus();
     if (!docId) return;
-    if (!confirm('Are you sure you want to delete this product?')) return;
+    if (!confirm('Are you sure you want to delete this product from database?')) return;
     if (typeof window.deleteProductFromFirebase === 'function') {
       await window.deleteProductFromFirebase(docId);
     }
@@ -487,6 +882,7 @@
         <tr>
           <td>${idx + 1}</td>
           <td>${escapeHtml(item.name || '')}</td>
+          <td>${escapeHtml(item.barcode || '')}</td>
           <td>${escapeHtml(item.category || '')}</td>
           <td>${price.toFixed(2)}</td>
           <td>${stock}</td>
@@ -498,11 +894,12 @@
     const excelHtml = `
       <table border="1">
         <tr>
-          <th colspan="6">TECH BD IT SOLUTIONS - PRODUCTS REPORT</th>
+          <th colspan="7">TECH BD IT SOLUTIONS - PRODUCTS REPORT</th>
         </tr>
         <tr>
           <th>SL</th>
           <th>Product Name</th>
+          <th>Barcode</th>
           <th>Category</th>
           <th>Price</th>
           <th>Stock Qty</th>
@@ -510,7 +907,7 @@
         </tr>
         ${rowsHtml}
         <tr>
-          <td colspan="4"><b>Total</b></td>
+          <td colspan="5"><b>Total</b></td>
           <td><b>${totalQty}</b></td>
           <td><b>${totalValue.toFixed(2)}</b></td>
         </tr>
@@ -541,6 +938,7 @@
         <tr>
           <td>${idx + 1}</td>
           <td>${escapeHtml(item.name || '')}</td>
+          <td>${escapeHtml(item.barcode || '')}</td>
           <td>${escapeHtml(item.category || '')}</td>
           <td style="text-align:right;">${price.toFixed(2)}</td>
           <td style="text-align:right;">${stock}</td>
@@ -584,6 +982,7 @@
             <tr>
               <th>SL</th>
               <th>Product Name</th>
+              <th>Barcode</th>
               <th>Category</th>
               <th style="text-align:right;">Price</th>
               <th style="text-align:right;">Stock Qty</th>
@@ -591,11 +990,11 @@
             </tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="6" style="text-align:center;">No records</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="7" style="text-align:center;">No records</td></tr>'}
           </tbody>
           <tfoot>
             <tr>
-              <td colspan="4">Total (${list.length} Products)</td>
+              <td colspan="5">Total (${list.length} Products)</td>
               <td style="text-align:right;">${totalQty}</td>
               <td style="text-align:right;">${totalValue.toFixed(2)}</td>
             </tr>
@@ -614,6 +1013,7 @@
     collection,
     getDocs,
     addDoc,
+    updateDoc,
     deleteDoc,
     doc,
     serverTimestamp
@@ -621,6 +1021,8 @@
 
   const productForm = document.getElementById('productForm');
   const submitBtn = document.getElementById('submitBtn');
+  const editProductForm = document.getElementById('editProductForm');
+  const updateSubmitBtn = document.getElementById('updateSubmitBtn');
 
   async function loadProductsFromFirestore() {
     try {
@@ -640,7 +1042,7 @@
       console.error("Error loading products:", err);
       productsTableBody.innerHTML = `
         <tr>
-          <td colspan="7" style="text-align:center; padding:20px; color:#dc2626;">Failed to load products from Firebase.</td>
+          <td colspan="8" style="text-align:center; padding:20px; color:#dc2626;">Failed to load products from Firebase.</td>
         </tr>
       `;
     }
@@ -664,6 +1066,7 @@
     const formData = new FormData(productForm);
     const productData = {
       name: formData.get('productName').trim(),
+      barcode: formData.get('barcode').trim(),
       category: formData.get('category').trim(),
       price: Number(formData.get('price')),
       stock: Number(formData.get('stock')),
@@ -683,6 +1086,37 @@
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "Submit";
+    }
+  });
+
+  editProductForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const docId = document.getElementById('editDocId').value;
+    if (!docId) return;
+
+    updateSubmitBtn.disabled = true;
+    updateSubmitBtn.textContent = "Updating...";
+
+    const updatedData = {
+      name: document.getElementById('editProductName').value.trim(),
+      barcode: document.getElementById('editBarcode').value.trim(),
+      category: document.getElementById('editCategory').value.trim(),
+      price: Number(document.getElementById('editPrice').value),
+      stock: Number(document.getElementById('editStock').value),
+      updatedAtMs: Date.now()
+    };
+
+    try {
+      await updateDoc(doc(db, "products", docId), updatedData);
+      alert("Product updated successfully!");
+      editModal.style.display = 'none';
+      await loadProductsFromFirestore();
+    } catch (err) {
+      console.error("Update error:", err);
+      alert("Error updating product: " + err.message);
+    } finally {
+      updateSubmitBtn.disabled = false;
+      updateSubmitBtn.textContent = "Update Product";
     }
   });
 
