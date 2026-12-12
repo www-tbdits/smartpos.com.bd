@@ -581,7 +581,7 @@ tbody tr:hover{
 
     <section class="filter-section">
 
-      <div class="filter-heading">Report Filters</div>
+      <div class="filter-heading">Report Filters 1</div>
 
       <div class="filters">
 
@@ -960,12 +960,15 @@ function normalize(r){
  );
 
  const payMethod = String(r.paymentMethod ?? r.paymentSelectValue ?? "").trim();
+ const isQuotationDoc = r.docType === "quotation" || Boolean(r.quotationNumber || r.quotationNo);
 
  let resolvedStatus = r.status;
  let paidVal = 0;
  let dueVal = 0;
 
- if(payMethod.toUpperCase() === "DUE"){
+ if(isQuotationDoc && !resolvedStatus){
+  resolvedStatus = "Draft";
+ }else if(payMethod.toUpperCase() === "DUE"){
   if(!resolvedStatus) resolvedStatus = "Due";
   dueVal = Number(r.due ?? r.dueAmount ?? totalAmt);
   paidVal = Math.max(0, totalAmt - dueVal);
@@ -990,16 +993,17 @@ function normalize(r){
   }
  }
 
- const rawDate = r.date ?? r.createdAt ?? r.invoiceDate ?? r.createdAtMs ?? "";
+ const rawDate = r.quotationDate ?? r.date ?? r.createdAt ?? r.invoiceDate ?? r.createdAtMs ?? "";
 
  return {
 
   ref:
    r.ref ??
+   r.quotationNumber ??
+   r.quotationNo ??
    r.invoiceNumber ??
    r.invoiceNo ??
    r.invoice ??
-   r.quotationNo ??
    r.purchaseNo ??
    r.barcode ??
    r.productId ??
