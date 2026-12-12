@@ -1249,7 +1249,7 @@
       const yearShort = String(now.getFullYear()).slice(-2);
       const month = String(now.getMonth() + 1).padStart(2, '0');
       const serial2digit = String(serialNumber).padStart(2, '0');
-      const inv = `24TBISY${yearShort}M${month}SN${serial2digit}`;
+      const inv = `24TBISY${yearShort}M${month}QSN${serial2digit}`;
       invoiceNumberInput.value = inv;
     }
 
@@ -1259,7 +1259,7 @@
       const now = new Date();
       const yearShort = String(now.getFullYear()).slice(-2);
       const serial2digit = String(serialNumber).padStart(2, '0');
-      document.getElementById("customerId").value = `24TBISY${yearShort}SN${serial2digit}`;
+      document.getElementById("customerId").value = `24TBISY${yearShort}QSN${serial2digit}`;
     }
 
     function generateCustomerID() {
