@@ -1016,6 +1016,7 @@
     window.firebaseProducts = [];
     window.firebaseCustomers = [];
     window.recentInvoiceNumber = '';
+    window.recentQuotationNumber = '';
 
     function reprintInvoice() {
       const overlay = document.getElementById('reprintPopupOverlay');
@@ -1024,7 +1025,7 @@
       const goBtn = document.getElementById('reprintGoBtn');
       const closeBtn = document.getElementById('reprintCloseBtn');
 
-      const recentNo = window.recentInvoiceNumber || '';
+      const recentNo = window.recentQuotationNumber || window.recentInvoiceNumber || '';
       recentEl.textContent = recentNo || 'N/A';
       inputEl.value = recentNo;
 
@@ -1033,8 +1034,9 @@
       inputEl.select();
 
       recentEl.onclick = function () {
-        if (window.recentInvoiceNumber) {
-          inputEl.value = window.recentInvoiceNumber;
+        const latestNo = window.recentQuotationNumber || window.recentInvoiceNumber || '';
+        if (latestNo) {
+          inputEl.value = latestNo;
           inputEl.focus();
         }
       };
@@ -1809,8 +1811,8 @@
       }
     }
 
-    async function syncInvoicesFromFirestore() {
-      const snap = await getDocs(collection(db, "invoices"));
+    async function syncQuotationsFromFirestore() {
+      const snap = await getDocs(collection(db, "quotations"));
       const allDocs = [];
       snap.forEach((docSnap) => {
         allDocs.push({
@@ -1829,19 +1831,22 @@
         generateInvoiceNumber(nextInvoiceSerial);
 
         const latest = allDocs[allDocs.length - 1];
-        window.recentInvoiceNumber = latest.invoiceNumber || '';
+        const latestQuotationNo = latest.quotationNumber || latest.invoiceNumber || '';
+        window.recentQuotationNumber = latestQuotationNo;
+        window.recentInvoiceNumber = latestQuotationNo;
       }
-      return { allDocs, latestNo: window.recentInvoiceNumber };
+      return { allDocs, latestNo: window.recentQuotationNumber };
     }
 
     loadProductsFromFirestore();
     loadCustomersFromFirestore();
-    syncInvoicesFromFirestore().catch((err) => console.error("Failed to sync invoices:", err));
+    syncQuotationsFromFirestore().catch((err) => console.error("Failed to sync quotations:", err));
 
     window.refreshRecentInvoiceFromFirebase = async function () {
-      const { latestNo } = await syncInvoicesFromFirestore();
+      const { latestNo } = await syncQuotationsFromFirestore();
       return latestNo;
     };
+
     function getLoggedInUserInfo() {
       try {
         const raw = sessionStorage.getItem('tbdits_user');
@@ -1873,10 +1878,9 @@
       try {
         await addDoc(collection(db, "quotations"), quotationDoc);
         window.recentQuotationNumber = quotationDoc.quotationNumber;
-        if (typeof nextInvoiceSerial !== "undefined" && typeof generateInvoiceNumber === "function") {
-          nextInvoiceSerial += 1;
-          generateInvoiceNumber(nextInvoiceSerial);
-        }
+        window.recentInvoiceNumber = quotationDoc.quotationNumber;
+        nextInvoiceSerial += 1;
+        generateInvoiceNumber(nextInvoiceSerial);
       } catch (err) {
         console.error("Error saving quotation:", err);
         alert("Unable to save quotation: " + err.message);
