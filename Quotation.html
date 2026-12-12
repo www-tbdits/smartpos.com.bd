@@ -1259,7 +1259,7 @@
       const now = new Date();
       const yearShort = String(now.getFullYear()).slice(-2);
       const serial2digit = String(serialNumber).padStart(2, '0');
-      document.getElementById("customerId").value = `24TBISY${yearShort}QSN${serial2digit}`;
+      document.getElementById("customerId").value = `24TBISY${yearShort}SN${serial2digit}`;
     }
 
     function generateCustomerID() {
@@ -1842,20 +1842,20 @@
       const { latestNo } = await syncInvoicesFromFirestore();
       return latestNo;
     };
-
     window.saveAndPrintInvoice = async function (paymentMethod, cardNumber, manualAmount) {
-      const { firestoreDoc, viewData } = collectInvoicePayload(paymentMethod, cardNumber, manualAmount);
+      const { quotationDoc, viewData } = collectInvoicePayload(paymentMethod, cardNumber, manualAmount);
       const html = renderInvoiceHtml(viewData);
 
       try {
-        await deductSoldStockInFirestore();
-        await addDoc(collection(db, "invoices"), firestoreDoc);
-        window.recentInvoiceNumber = firestoreDoc.invoiceNumber;
-        nextInvoiceSerial += 1;
-        generateInvoiceNumber(nextInvoiceSerial);
+        await addDoc(collection(db, "quotations"), quotationDoc);
+        window.recentQuotationNumber = quotationDoc.quotationNumber;
+        if (typeof nextInvoiceSerial !== "undefined" && typeof generateInvoiceNumber === "function") {
+          nextInvoiceSerial += 1;
+          generateInvoiceNumber(nextInvoiceSerial);
+        }
       } catch (err) {
-        console.error("Error saving invoice:", err);
-        alert("Unable to save invoice: " + err.message);
+        console.error("Error saving quotation:", err);
+        alert("Unable to save quotation: " + err.message);
       }
 
       openPrintPopup(html, true);
@@ -1869,13 +1869,18 @@
       }
 
       try {
-        const { allDocs } = await syncInvoicesFromFirestore();
+        const snapshot = await getDocs(collection(db, "quotations"));
+        const allDocs = [];
+        snapshot.forEach((docSnap) => {
+          allDocs.push(docSnap.data());
+        });
+
         let matchedDoc = null;
 
         for (let i = allDocs.length - 1; i >= 0; i--) {
           const d = allDocs[i] || {};
-          const invNo = String(d.invoiceNumber || '').trim().toLowerCase();
-          if (invNo === target) {
+          const qNo = String(d.quotationNumber || d.invoiceNumber || '').trim().toLowerCase();
+          if (qNo === target) {
             matchedDoc = d;
             break;
           }
@@ -1894,8 +1899,8 @@
         }));
 
         const viewData = {
-          invoiceNumber: matchedDoc.invoiceNumber || 'N/A',
-          invoiceDate: matchedDoc.invoiceDate || `${matchedDoc.date || ''} ${matchedDoc.time || ''}`.trim(),
+          invoiceNumber: matchedDoc.quotationNumber || matchedDoc.invoiceNumber || 'N/A',
+          invoiceDate: matchedDoc.quotationDate || matchedDoc.invoiceDate || `${matchedDoc.date || ''} ${matchedDoc.time || ''}`.trim(),
           customerName: matchedDoc.customerName || '',
           customerMobile: matchedDoc.customerMobile || '',
           customerAddress: matchedDoc.customerAddress || '',
@@ -1917,11 +1922,10 @@
         openPrintPopup(html, false);
       } catch (err) {
         console.error("Reprint error:", err);
-        alert("Unable to reprint invoice: " + err.message);
+        alert("Unable to reprint quotation: " + err.message);
       }
     };
   </script>
-
   <!-- 🔻 Smart Footer (Left - Center - Right) 🔻 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 
