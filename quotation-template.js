@@ -40,15 +40,13 @@ function collectInvoicePayload(paymentMethod, cardNumber, manualAmount) {
     const discountAmount = document.getElementById('discountAmount').textContent;
     const subTotal = document.getElementById('SubTotal').textContent;
 
-    const firestoreDoc = {
-        invoiceNumber,
+    const baseDoc = {
         customerId,
         customerName,
         customerMobile,
         customerAddress,
         date: dateStr,
         time: timeStr,
-        invoiceDate: invoiceDateCombined,
         totalQty: parseInt(totalQty, 10) || 0,
         totalAmount: parseFloat(totalAmount) || 0,
         vatPercent: parseFloat(vatPercent) || 0,
@@ -63,6 +61,19 @@ function collectInvoicePayload(paymentMethod, cardNumber, manualAmount) {
         inStock,
         items,
         createdAtMs: Date.now()
+    };
+
+    const firestoreDoc = {
+        ...baseDoc,
+        invoiceNumber,
+        invoiceDate: invoiceDateCombined
+    };
+
+    const quotationDoc = {
+        ...baseDoc,
+        docType: 'quotation',
+        quotationNumber: invoiceNumber,
+        quotationDate: invoiceDateCombined
     };
 
     const viewData = {
@@ -85,7 +96,7 @@ function collectInvoicePayload(paymentMethod, cardNumber, manualAmount) {
         subTotal
     };
 
-    return { firestoreDoc, viewData };
+    return { firestoreDoc, quotationDoc, viewData };
 }
 
 function renderInvoiceHtml(view) {
