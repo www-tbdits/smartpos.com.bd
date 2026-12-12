@@ -1259,7 +1259,7 @@
       const now = new Date();
       const yearShort = String(now.getFullYear()).slice(-2);
       const serial2digit = String(serialNumber).padStart(2, '0');
-      document.getElementById("customerId").value = `24TBISY${yearShort}QSN${serial2digit}`;
+      document.getElementById("customerId").value = `24TBISY${yearShort}SN${serial2digit}`;
     }
 
     function generateCustomerID() {
@@ -1842,9 +1842,33 @@
       const { latestNo } = await syncInvoicesFromFirestore();
       return latestNo;
     };
+    function getLoggedInUserInfo() {
+      try {
+        const raw = sessionStorage.getItem('tbdits_user');
+        const u = raw ? JSON.parse(raw) : null;
+        if (!u || typeof u !== 'object') {
+          return { userId: '', userName: '', designation: '' };
+        }
+        return {
+          userId: String(u.userId || u.username || '').trim(),
+          userName: String(u.name || u.userName || u.username || u.userId || '').trim(),
+          designation: String(u.designation || u.role || '').trim()
+        };
+      } catch (e) {
+        return { userId: '', userName: '', designation: '' };
+      }
+    }
+
     window.saveAndPrintInvoice = async function (paymentMethod, cardNumber, manualAmount) {
       const { quotationDoc, viewData } = collectInvoicePayload(paymentMethod, cardNumber, manualAmount);
       const html = renderInvoiceHtml(viewData);
+
+      const activeUser = getLoggedInUserInfo();
+      if (quotationDoc && typeof quotationDoc === 'object') {
+        quotationDoc.userId = activeUser.userId;
+        quotationDoc.userName = activeUser.userName;
+        quotationDoc.createdBy = activeUser.userName;
+      }
 
       try {
         await addDoc(collection(db, "quotations"), quotationDoc);
