@@ -472,9 +472,12 @@ th, td {
   }
 </div>
 
-<div style="margin-top: 8px; padding-top: 10px; border-top: 1px solid #000; font-size: 16px; text-align: center; color: #000000; font-family: 'Times New Roman', Times, serif; font-weight: bold;">
-  <p style="margin: 0; font-weight: bold;">
-    System By: Tech bd it solutions | Phone: 09638665205  +8801516-573873 | +8801323056735 | Email: info.techbditsolutions@gmail.com | www-tbdits.github.io/techbditsolutions.com | Elephant Road, Dhaka, Bangladesh.
+<div style="margin-top: 12px; padding-top: 10px; border-top: 1.5px solid #000; font-size: 12.5px; line-height: 1.55; text-align: center; color: #111111; font-family: 'Times New Roman', Times, serif;">
+  <p style="margin: 0; white-space: nowrap;">
+    <strong>System By:</strong> Tech BD IT Solutions &nbsp;|&nbsp; <strong>Phone:</strong> 09638665205, +8801516-573873, +8801323056735
+  </p>
+  <p style="margin: 2px 0 0 0; white-space: nowrap;">
+    <strong>Email:</strong> info.techbditsolutions@gmail.com &nbsp;|&nbsp; <strong>Web:</strong> www-tbdits.github.io/techbditsolutions.com &nbsp;|&nbsp; Elephant Road, Dhaka, Bangladesh
   </p>
 </div>
 
