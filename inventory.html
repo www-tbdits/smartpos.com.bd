@@ -1,95 +1,942 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-    <meta charset="UTF-8">
-    <title>Inventory Coming Soon</title>
+<html lang="en">
 
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart POS | Retail Inventory Control</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F766E'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold' font-size='28'%3EPOS%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
-        body {
+        :root {
+            --primary: #0f766e;
+            --primary-dark: #115e59;
+            --primary-light: #ccfbf1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --success: #15803d;
+            --success-bg: #dcfce7;
+            --warn: #b45309;
+            --warn-bg: #fef3c7;
+            --danger: #b91c1c;
+            --danger-bg: #fee2e2;
+            --info: #1d4ed8;
+            --info-bg: #dbeafe;
+        }
+
+        * {
+            box-sizing: border-box;
             margin: 0;
             padding: 0;
+        }
+
+        body {
             font-family: "Segoe UI", Arial, sans-serif;
-            background: linear-gradient(135deg, #dde5ff, #eef1ff);
-            height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
             display: flex;
-            justify-content: center;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .topbar-left h1 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .user-badge {
+            font-size: 12px;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 5px 11px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.15s ease;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: #f8fafc;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 20px auto;
+            padding: 0 20px 36px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px 16px;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-top: 6px;
+            color: var(--text);
+        }
+
+        .stat-sub {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
             align-items: center;
         }
 
-        .card {
-            background: #ffffff;
-            width: 420px;
-            padding: 40px 30px;
-            border-radius: 14px;
-            text-align: center;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.12);
-            animation: fadeIn 0.7s ease-in-out;
-
-            /* পুরো মেসেজ বক্সে বর্ডার */
-            border: 3px solid #4e73df;
+        .input,
+        .select {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text);
+            background: #fff;
         }
 
-        .card h2 {
-            margin: 0;
-            font-size: 26px;
-            color: #1d2d50;
+        .input {
+            min-width: 220px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th,
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #f8fafc;
+            color: var(--muted);
             font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
 
-            /* টাইটেলের নিচে বর্ডার */
-            padding-bottom: 10px;
-            border-bottom: 3px solid #4e73df;
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .num {
+            text-align: right;
+        }
+
+        .badge {
             display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
         }
 
-        .card p {
-            margin: 18px 0 25px;
-            font-size: 15px;
-            color: #555;
-            line-height: 1.6;
+        .badge-ok {
+            background: var(--success-bg);
+            color: var(--success);
         }
 
-        .close-btn {
-            background: #4e73df;
-            color: white;
-            border: none;
-            padding: 11px 30px;
-            font-size: 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: 0.2s;
+        .badge-low {
+            background: var(--warn-bg);
+            color: var(--warn);
         }
 
-        .close-btn:hover {
-            background: #2e59d9;
+        .badge-out {
+            background: var(--danger-bg);
+            color: var(--danger);
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 460px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            margin-bottom: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: var(--muted);
+        }
+
+        .form-group .input,
+        .form-group .select {
+            width: 100%;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 28px;
+            color: var(--muted);
         }
     </style>
 </head>
 
 <body>
+    <header class="topbar">
+        <div class="topbar-left">
+            <i class="fa-solid fa-boxes-stacked" style="font-size:22px;color:var(--primary);"></i>
+            <h1>Retail Inventory Control</h1>
+            <span id="currentUserPill" class="user-badge">User: -</span>
+        </div>
+        <div class="topbar-actions">
+            <a href="products.html" class="btn"><i class="fa-solid fa-plus-circle"></i> Add Product</a>
+            <a href="ColudPOS.html" class="btn"><i class="fa-solid fa-cash-register"></i> Cloud POS</a>
+            <button id="exportCsvBtn" class="btn"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+            <button id="refreshBtn" class="btn"><i class="fa-solid fa-rotate"></i> Refresh</button>
+            <a href="Dashboard.html" class="btn btn-primary"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        </div>
+    </header>
 
-    <div class="card">
-        <h2>Inventory Coming Soon</h2>
+    <main class="container">
+        <section class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Added Products</div>
+                <div id="statTotalProducts" class="stat-value">0</div>
+                <div class="stat-sub">Distinct items in catalog</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Stock Units</div>
+                <div id="statCurrentStock" class="stat-value" style="color:var(--primary);">0</div>
+                <div class="stat-sub">Available units on hand</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Stock In</div>
+                <div id="statStockIn" class="stat-value" style="color:var(--success);">0</div>
+                <div class="stat-sub">Restocked / added units</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Sold / Out</div>
+                <div id="statSoldOut" class="stat-value" style="color:var(--info);">0</div>
+                <div class="stat-sub">Sold & manual stock-out units</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Low / Out of Stock</div>
+                <div id="statAlertCount" class="stat-value" style="color:var(--warn);">0 / 0</div>
+                <div class="stat-sub">Low stock / Zero stock items</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Retail Stock Value</div>
+                <div id="statRetailValue" class="stat-value">0.00</div>
+                <div id="statCostSub" class="stat-sub">Cost Value: 0.00</div>
+            </div>
+        </section>
 
-        <p>
-            Our inventory feature is currently under development.<br>
-            Stay tuned  exciting updates are coming!
-        </p>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="stockTab">Inventory Stock Ledger</button>
+            <button class="tab-btn" data-tab="logsTab">Stock Movement History</button>
+        </div>
 
-        <!-- Close button redirect -->
-        <button class="close-btn" onclick="goHome()">Close</button>
+        <section id="stockTab" class="panel">
+            <div class="toolbar">
+                <div class="filters">
+                    <input id="searchInput" type="text" class="input"
+                        placeholder="Search product name, barcode, category..." />
+                    <select id="categoryFilter" class="select">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="statusFilter" class="select">
+                        <option value="">All Stock Status</option>
+                        <option value="ok">In Stock</option>
+                        <option value="low">Low Stock</option>
+                        <option value="out">Out of Stock</option>
+                    </select>
+                </div>
+                <div class="filters">
+                    <label style="font-size:12px;color:var(--muted);font-weight:600;">Low Stock Alert &le;</label>
+                    <input id="lowThresholdInput" type="number" min="1" value="5" class="input"
+                        style="width:76px;min-width:76px;" />
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Barcode / SKU</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th class="num">Unit Price</th>
+                            <th class="num">Stock In</th>
+                            <th class="num">Sold / Out</th>
+                            <th class="num">Current Stock</th>
+                            <th class="num">Stock Value</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTableBody">
+                        <tr>
+                            <td colspan="11" class="empty-msg">Loading retail inventory...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="logsTab" class="panel" style="display:none;">
+            <div class="toolbar">
+                <h3 style="font-size:16px;">Stock Movement & Adjustment Log</h3>
+                <input id="logSearchInput" type="text" class="input"
+                    placeholder="Search log by product, user, note..." />
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Product</th>
+                            <th>Movement</th>
+                            <th class="num">Qty</th>
+                            <th class="num">Before</th>
+                            <th class="num">After</th>
+                            <th>Reason / Note</th>
+                            <th>Staff / User</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <tr>
+                            <td colspan="8" class="empty-msg">Loading stock movement history...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Stock Adjustment Modal -->
+    <div id="adjustModal" class="modal-backdrop">
+        <div class="modal">
+            <h2 id="adjustModalTitle">Stock Adjustment</h2>
+            <form id="adjustForm">
+                <input type="hidden" id="adjustProductId" />
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" id="adjustProductName" class="input" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Current Stock</label>
+                    <input type="text" id="adjustCurrentStock" class="input" readonly />
+                </div>
+                <div class="form-group">
+                    <label>Adjustment Type</label>
+                    <select id="adjustType" class="select">
+                        <option value="add">Stock In (+ Add Purchase / Restock)</option>
+                        <option value="remove">Stock Out (- Deduct / Damage / Return)</option>
+                        <option value="set">Set Exact Stock (= Physical Count)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Quantity</label>
+                    <input type="number" id="adjustQty" class="input" min="0" step="any" required />
+                </div>
+                <div class="form-group">
+                    <label>Reason / Reference Note</label>
+                    <input type="text" id="adjustNote" class="input"
+                        placeholder="e.g. Supplier invoice, Physical audit, Damaged" />
+                </div>
+                <div class="modal-footer">
+                    <button type="button" id="cancelAdjustBtn" class="btn">Cancel</button>
+                    <button type="submit" id="saveAdjustBtn" class="btn btn-primary">Save Movement</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <script>
-        function goHome() {
-            window.location.href = " Dashboard.html"; // এখানে তোমার মূল পেজ লিংক দিবে
+    <script type="module">
+        import { db } from './assets/firebase-config.js';
+        import {
+            collection,
+            getDocs,
+            doc,
+            updateDoc,
+            addDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+        function getActiveUser() {
+            try {
+                const raw = sessionStorage.getItem('tbdits_user');
+                const u = raw ? JSON.parse(raw) : null;
+                if (!u) return { userId: 'unknown', userName: 'System User' };
+                return {
+                    userId: String(u.userId || u.username || 'unknown').trim(),
+                    userName: String(u.name || u.userName || u.username || u.userId || 'System User').trim()
+                };
+            } catch (e) {
+                return { userId: 'unknown', userName: 'System User' };
+            }
         }
+
+        function getStockFieldKey(prod) {
+            if (!prod) return 'stock';
+            const keys = ['stock', 'qty', 'quantity', 'availableQty', 'inStockQty', 'totalQty'];
+            for (const k of keys) {
+                if (prod[k] !== undefined && prod[k] !== null && prod[k] !== '' && !isNaN(Number(prod[k]))) {
+                    return k;
+                }
+            }
+            return 'stock';
+        }
+
+        function getStockQty(prod) {
+            const key = getStockFieldKey(prod);
+            const val = Number(prod[key]);
+            return isNaN(val) ? 0 : Math.max(0, val);
+        }
+
+        function getCostPrice(prod) {
+            const candidates = ['costPrice', 'cost', 'purchasePrice', 'buyPrice'];
+            for (const k of candidates) {
+                if (prod[k] !== undefined && prod[k] !== null && prod[k] !== '' && !isNaN(Number(prod[k]))) {
+                    return Number(prod[k]);
+                }
+            }
+            return Number(prod.price) || 0;
+        }
+
+        const activeUser = getActiveUser();
+        document.getElementById('currentUserPill').textContent = `User: ${activeUser.userName}`;
+
+        let productsList = [];
+        let logsList = [];
+        let soldQtyByProduct = new Map();
+        let stockInByProduct = new Map();
+        let manualOutByProduct = new Map();
+
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilter = document.getElementById('categoryFilter');
+        const statusFilter = document.getElementById('statusFilter');
+        const lowThresholdInput = document.getElementById('lowThresholdInput');
+        const logSearchInput = document.getElementById('logSearchInput');
+        const adjustModal = document.getElementById('adjustModal');
+        const adjustForm = document.getElementById('adjustForm');
+
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const tabId = btn.dataset.tab;
+                document.getElementById('stockTab').style.display = tabId === 'stockTab' ? 'block' : 'none';
+                document.getElementById('logsTab').style.display = tabId === 'logsTab' ? 'block' : 'none';
+            });
+        });
+
+        function getStockStatus(qty, threshold) {
+            if (qty <= 0) return { key: 'out', label: 'Out of Stock', cls: 'badge-out' };
+            if (qty <= threshold) return { key: 'low', label: 'Low Stock', cls: 'badge-low' };
+            return { key: 'ok', label: 'In Stock', cls: 'badge-ok' };
+        }
+
+        function getProductSoldOutQty(prod) {
+            const byId = soldQtyByProduct.get(String(prod.id)) || 0;
+            const byName = soldQtyByProduct.get(`name:${String(prod.name || '').trim().toLowerCase()}`) || 0;
+            const manualOut = manualOutByProduct.get(String(prod.id)) || 0;
+            return Math.max(byId, byName) + manualOut;
+        }
+
+        function getProductStockInQty(prod) {
+            return stockInByProduct.get(String(prod.id)) || 0;
+        }
+
+        function updateStats() {
+            const threshold = Math.max(1, Number(lowThresholdInput.value) || 5);
+            let currentUnits = 0;
+            let totalStockIn = 0;
+            let totalSoldOut = 0;
+            let lowCount = 0;
+            let outCount = 0;
+            let retailValue = 0;
+            let costValue = 0;
+
+            productsList.forEach(p => {
+                const qty = getStockQty(p);
+                const price = Number(p.price) || 0;
+                const cost = getCostPrice(p);
+                const sIn = getProductStockInQty(p);
+                const sOut = getProductSoldOutQty(p);
+
+                currentUnits += qty;
+                totalStockIn += sIn;
+                totalSoldOut += sOut;
+                retailValue += qty * price;
+                costValue += qty * cost;
+
+                if (qty <= 0) outCount += 1;
+                else if (qty <= threshold) lowCount += 1;
+            });
+
+            document.getElementById('statTotalProducts').textContent = productsList.length;
+            document.getElementById('statCurrentStock').textContent = currentUnits;
+            document.getElementById('statStockIn').textContent = totalStockIn;
+            document.getElementById('statSoldOut').textContent = totalSoldOut;
+            document.getElementById('statAlertCount').textContent = `${lowCount} / ${outCount}`;
+            document.getElementById('statRetailValue').textContent = retailValue.toFixed(2);
+            document.getElementById('statCostSub').textContent = `Cost Value: ${costValue.toFixed(2)}`;
+        }
+
+        function populateCategoryFilter() {
+            const currentVal = categoryFilter.value;
+            const categories = [...new Set(productsList.map(p => (p.category || '').trim()).filter(Boolean))].sort();
+            categoryFilter.innerHTML = '<option value="">All Categories</option>' +
+                categories.map(c => `<option value="${c.replace(/"/g, '&quot;')}">${c}</option>`).join('');
+            if (categories.includes(currentVal)) {
+                categoryFilter.value = currentVal;
+            }
+        }
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventoryTableBody');
+            const q = (searchInput.value || '').trim().toLowerCase();
+            const cat = categoryFilter.value;
+            const st = statusFilter.value;
+            const threshold = Math.max(1, Number(lowThresholdInput.value) || 5);
+
+            const filtered = productsList.filter(p => {
+                const name = String(p.name || '').toLowerCase();
+                const barcode = String(p.barcode || '').toLowerCase();
+                const category = String(p.category || '').trim();
+                const qty = getStockQty(p);
+                const status = getStockStatus(qty, threshold);
+
+                const matchSearch = !q || name.includes(q) || barcode.includes(q) || category.toLowerCase().includes(q);
+                const matchCat = !cat || category === cat;
+                const matchStatus = !st || status.key === st;
+                return matchSearch && matchCat && matchStatus;
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="11" class="empty-msg">No matching products found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((p, idx) => {
+                const qty = getStockQty(p);
+                const price = Number(p.price) || 0;
+                const sIn = getProductStockInQty(p);
+                const sOut = getProductSoldOutQty(p);
+                const val = qty * price;
+                const status = getStockStatus(qty, threshold);
+
+                return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${p.barcode || '-'}</td>
+            <td><strong>${p.name || 'Unnamed Product'}</strong></td>
+            <td>${p.category || '-'}</td>
+            <td class="num">${price.toFixed(2)}</td>
+            <td class="num">${sIn}</td>
+            <td class="num">${sOut}</td>
+            <td class="num"><strong>${qty}</strong></td>
+            <td class="num">${val.toFixed(2)}</td>
+            <td><span class="badge ${status.cls}">${status.label}</span></td>
+            <td>
+              <button class="btn btn-primary btn-sm" onclick="window.openStockAdjust('${p.id}')">
+                <i class="fa-solid fa-sliders"></i> Adjust
+              </button>
+            </td>
+          </tr>
+        `;
+            }).join('');
+        }
+
+        function renderLogsTable() {
+            const tbody = document.getElementById('logsTableBody');
+            const q = (logSearchInput.value || '').trim().toLowerCase();
+            const filtered = logsList.filter(l => {
+                if (!q) return true;
+                return String(l.productName || '').toLowerCase().includes(q) ||
+                    String(l.userName || '').toLowerCase().includes(q) ||
+                    String(l.note || '').toLowerCase().includes(q);
+            });
+
+            if (!filtered.length) {
+                tbody.innerHTML = '<tr><td colspan="8" class="empty-msg">No stock movements recorded yet.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(l => {
+                const dt = l.createdAtMs ? new Date(l.createdAtMs).toLocaleString() : '-';
+                const sign = l.type === 'add' ? '+' : (l.type === 'remove' ? '-' : '=');
+                return `
+          <tr>
+            <td>${dt}</td>
+            <td>${l.productName || '-'}</td>
+            <td>${String(l.type || '').toUpperCase()}</td>
+            <td class="num"><strong>${sign}${l.qty ?? 0}</strong></td>
+            <td class="num">${l.beforeStock ?? 0}</td>
+            <td class="num"><strong>${l.afterStock ?? 0}</strong></td>
+            <td>${l.note || '-'}</td>
+            <td>${l.userName || '-'}</td>
+          </tr>
+        `;
+            }).join('');
+        }
+
+        async function loadInventoryData() {
+            try {
+                const [prodSnap, logSnap, invSnap] = await Promise.all([
+                    getDocs(collection(db, "products")),
+                    getDocs(collection(db, "inventory_logs")),
+                    getDocs(collection(db, "invoices"))
+                ]);
+
+                const list = [];
+                prodSnap.forEach(d => list.push({ id: d.id, ...d.data() }));
+                list.sort((a, b) => String(a.name || '').localeCompare(String(b.name || '')));
+                productsList = list;
+
+                const logs = [];
+                const sInMap = new Map();
+                const mOutMap = new Map();
+
+                logSnap.forEach(d => {
+                    const data = { id: d.id, ...d.data() };
+                    logs.push(data);
+                    const pid = String(data.productId || '');
+                    const q = Number(data.qty) || 0;
+                    if (pid && q > 0) {
+                        if (data.type === 'add') {
+                            sInMap.set(pid, (sInMap.get(pid) || 0) + q);
+                        } else if (data.type === 'remove') {
+                            mOutMap.set(pid, (mOutMap.get(pid) || 0) + q);
+                        }
+                    }
+                });
+
+                logs.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                logsList = logs;
+                stockInByProduct = sInMap;
+                manualOutByProduct = mOutMap;
+
+                const soldMap = new Map();
+                invSnap.forEach(d => {
+                    const inv = d.data() || {};
+                    const items = Array.isArray(inv.items) ? inv.items : [];
+                    items.forEach(item => {
+                        const qty = Number(item.qty) || 0;
+                        if (qty <= 0) return;
+                        if (item.productId) {
+                            const key = String(item.productId);
+                            soldMap.set(key, (soldMap.get(key) || 0) + qty);
+                        }
+                        const nameKey = `name:${String(item.description || item.name || '').trim().toLowerCase()}`;
+                        if (nameKey !== 'name:') {
+                            soldMap.set(nameKey, (soldMap.get(nameKey) || 0) + qty);
+                        }
+                    });
+                });
+                soldQtyByProduct = soldMap;
+
+                updateStats();
+                populateCategoryFilter();
+                renderInventoryTable();
+                renderLogsTable();
+            } catch (err) {
+                console.error("Failed to load inventory:", err);
+                document.getElementById('inventoryTableBody').innerHTML =
+                    `<tr><td colspan="11" class="empty-msg" style="color:var(--danger);">Error loading inventory: ${err.message}</td></tr>`;
+            }
+        }
+
+        window.openStockAdjust = function (productId) {
+            const prod = productsList.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+            document.getElementById('adjustProductId').value = prod.id;
+            document.getElementById('adjustProductName').value = prod.name || '';
+            document.getElementById('adjustCurrentStock').value = getStockQty(prod);
+            document.getElementById('adjustType').value = 'add';
+            document.getElementById('adjustQty').value = '';
+            document.getElementById('adjustNote').value = '';
+            adjustModal.classList.add('open');
+            document.getElementById('adjustQty').focus();
+        };
+
+        document.getElementById('cancelAdjustBtn').addEventListener('click', () => {
+            adjustModal.classList.remove('open');
+        });
+
+        adjustModal.addEventListener('click', (e) => {
+            if (e.target === adjustModal) adjustModal.classList.remove('open');
+        });
+
+        adjustForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const productId = document.getElementById('adjustProductId').value;
+            const type = document.getElementById('adjustType').value;
+            const inputQty = Number(document.getElementById('adjustQty').value);
+            const note = document.getElementById('adjustNote').value.trim();
+
+            if (isNaN(inputQty) || inputQty < 0) {
+                alert("Please enter a valid non-negative quantity.");
+                return;
+            }
+
+            const prod = productsList.find(p => String(p.id) === String(productId));
+            if (!prod) return;
+
+            const beforeStock = getStockQty(prod);
+            let afterStock = beforeStock;
+
+            if (type === 'add') afterStock = beforeStock + inputQty;
+            else if (type === 'remove') afterStock = Math.max(0, beforeStock - inputQty);
+            else if (type === 'set') afterStock = Math.max(0, inputQty);
+
+            const saveBtn = document.getElementById('saveAdjustBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = "Saving...";
+
+            try {
+                const stockKey = getStockFieldKey(prod);
+                await updateDoc(doc(db, "products", productId), {
+                    [stockKey]: afterStock,
+                    updatedAt: serverTimestamp()
+                });
+
+                await addDoc(collection(db, "inventory_logs"), {
+                    productId,
+                    productName: prod.name || '',
+                    barcode: prod.barcode || '',
+                    type,
+                    qty: inputQty,
+                    beforeStock,
+                    afterStock,
+                    note: note || 'Manual stock adjustment',
+                    userId: activeUser.userId,
+                    userName: activeUser.userName,
+                    createdAtMs: Date.now(),
+                    createdAt: serverTimestamp()
+                });
+
+                adjustModal.classList.remove('open');
+                await loadInventoryData();
+            } catch (err) {
+                console.error("Stock adjustment error:", err);
+                alert("Failed to update stock: " + err.message);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = "Save Movement";
+            }
+        });
+
+        function exportInventoryCsv() {
+            const threshold = Math.max(1, Number(lowThresholdInput.value) || 5);
+            const headers = ['Barcode', 'Product Name', 'Category', 'Unit Price', 'Stock In', 'Sold/Out', 'Current Stock', 'Stock Value', 'Status'];
+            const rows = productsList.map(p => {
+                const qty = getStockQty(p);
+                const price = Number(p.price) || 0;
+                const sIn = getProductStockInQty(p);
+                const sOut = getProductSoldOutQty(p);
+                const val = (qty * price).toFixed(2);
+                const status = getStockStatus(qty, threshold).label;
+                return [
+                    p.barcode || '',
+                    p.name || '',
+                    p.category || '',
+                    price.toFixed(2),
+                    sIn,
+                    sOut,
+                    qty,
+                    val,
+                    status
+                ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+
+            const csv = [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `retail-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        searchInput.addEventListener('input', renderInventoryTable);
+        categoryFilter.addEventListener('change', renderInventoryTable);
+        statusFilter.addEventListener('change', renderInventoryTable);
+        lowThresholdInput.addEventListener('input', () => {
+            updateStats();
+            renderInventoryTable();
+        });
+        logSearchInput.addEventListener('input', renderLogsTable);
+        document.getElementById('refreshBtn').addEventListener('click', loadInventoryData);
+        document.getElementById('exportCsvBtn').addEventListener('click', exportInventoryCsv);
+
+        window.addEventListener('DOMContentLoaded', loadInventoryData);
     </script>
-
 </body>
-</html>
 
+</html>
