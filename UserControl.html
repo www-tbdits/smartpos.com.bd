@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -173,17 +174,41 @@
             box-shadow: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
         }
 
-        .btn-primary { color: var(--primary-blue); }
-        .btn-primary:hover { background-color: var(--primary-blue); color: #fff; }
+        .btn-primary {
+            color: var(--primary-blue);
+        }
 
-        .btn-success { color: #16a34a; }
-        .btn-success:hover { background-color: #16a34a; color: #fff; }
+        .btn-primary:hover {
+            background-color: var(--primary-blue);
+            color: #fff;
+        }
 
-        .btn-warning { color: #d97706; }
-        .btn-warning:hover { background-color: #d97706; color: #fff; }
+        .btn-success {
+            color: #16a34a;
+        }
 
-        .btn-danger { color: #dc2626; }
-        .btn-danger:hover { background-color: #dc2626; color: #fff; }
+        .btn-success:hover {
+            background-color: #16a34a;
+            color: #fff;
+        }
+
+        .btn-warning {
+            color: #d97706;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+            color: #fff;
+        }
+
+        .btn-danger {
+            color: #dc2626;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+            color: #fff;
+        }
 
         .btn-sm {
             padding: 6px 12px;
@@ -442,15 +467,6 @@
             flex-shrink: 0;
         }
 
-        .perm-file-tag {
-            font-size: 11px;
-            font-weight: 600;
-            color: var(--text-muted);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
         .perm-check-item input[type="checkbox"] {
             width: 17px;
             height: 17px;
@@ -550,6 +566,7 @@
             .user-info-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
             }
+
             .form-btn-group {
                 grid-column: 1 / -1;
                 justify-content: flex-end;
@@ -560,32 +577,40 @@
             body {
                 padding: 10px;
             }
+
             .main-workspace {
                 padding: 16px 14px;
                 border-radius: 16px;
                 min-height: calc(100vh - 20px);
             }
+
             .user-form-card,
             .list-card {
                 padding: 16px 14px;
                 border-radius: 14px;
             }
+
             .user-info-grid {
                 grid-template-columns: 1fr;
                 gap: 12px;
             }
+
             .form-btn-group {
                 justify-content: stretch;
             }
+
             .form-btn-group .btn {
                 flex: 1;
             }
+
             .search-box {
                 width: 100%;
             }
+
             .modal-perm-grid {
                 grid-template-columns: 1fr;
             }
+
             .modal-card {
                 padding: 18px 16px;
                 border-radius: 16px;
@@ -596,6 +621,7 @@
             .header-title {
                 font-size: 17px;
             }
+
             .btn {
                 padding: 9px 13px;
                 font-size: 12.5px;
@@ -606,12 +632,14 @@
             width: 6px;
             height: 6px;
         }
+
         ::-webkit-scrollbar-thumb {
             background: #c5ced9;
             border-radius: 10px;
         }
     </style>
 </head>
+
 <body>
 
     <div class="main-workspace">
@@ -634,7 +662,8 @@
                     <label>Password</label>
                     <div class="password-wrapper">
                         <input type="password" id="password" placeholder="Enter Password">
-                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility()" title="Show / Hide Password">
+                        <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility()"
+                            title="Show / Hide Password">
                             <i class="fa-solid fa-eye" id="passwordEyeIcon"></i>
                         </button>
                     </div>
@@ -757,7 +786,8 @@
         <div class="modal-card small-modal">
             <div id="alertIcon" style="font-size: 34px; color: var(--primary-blue);"></div>
             <h3 id="alertTitle" style="font-size: 17px; font-weight: 800;">Notice</h3>
-            <p id="alertMessage" style="font-size: 13.5px; font-weight: 600; color: var(--text-muted); line-height: 1.5;"></p>
+            <p id="alertMessage"
+                style="font-size: 13.5px; font-weight: 600; color: var(--text-muted); line-height: 1.5;"></p>
             <div class="modal-footer" id="alertActions"></div>
         </div>
     </div>
@@ -810,7 +840,6 @@
                         <i class="${mod.icon}"></i>
                         <div style="min-width:0;">
                             <div>${mod.label}</div>
-                            <div class="perm-file-tag">${mod.file}</div>
                         </div>
                     </div>
                 `;
@@ -867,7 +896,7 @@
             document.getElementById('alertModal').classList.remove('show');
         }
 
-        window.setUsersFromFirestore = function(usersMap) {
+        window.setUsersFromFirestore = function (usersMap) {
             savedUsers = usersMap && typeof usersMap === "object" ? usersMap : {};
             renderUserTable();
         };
@@ -985,7 +1014,7 @@
         function getModuleLabel(fileId) {
             const found = posModules.find(m => m.id === fileId);
             if (!found) return fileId;
-            return found.id === "logout" ? found.label : `${found.label} (${found.file})`;
+            return found.label;
         }
 
         function openUserDetailsModal(event, userId) {
@@ -1084,8 +1113,8 @@
             const query = document.getElementById('searchUserInput').value.trim().toLowerCase();
             const entries = Object.entries(savedUsers).filter(([id, data]) => {
                 return id.toLowerCase().includes(query) ||
-                       String(data.name || "").toLowerCase().includes(query) ||
-                       String(data.designation || "").toLowerCase().includes(query);
+                    String(data.name || "").toLowerCase().includes(query) ||
+                    String(data.designation || "").toLowerCase().includes(query);
             });
 
             document.getElementById('userCount').textContent = Object.keys(savedUsers).length;
@@ -1167,7 +1196,7 @@
             }
         }
 
-        window.saveUserToFirestore = async function(userId, payload, previousId = null) {
+        window.saveUserToFirestore = async function (userId, payload, previousId = null) {
             const docPayload = {
                 userId,
                 password: payload.password,
@@ -1192,7 +1221,7 @@
             await loadUsersFromFirestore();
         };
 
-        window.deleteUserFromFirestore = async function(userId) {
+        window.deleteUserFromFirestore = async function (userId) {
             await deleteDoc(doc(db, USERS_COLLECTION, userId));
             await loadUsersFromFirestore();
         };
@@ -1200,4 +1229,5 @@
         window.addEventListener("DOMContentLoaded", loadUsersFromFirestore);
     </script>
 </body>
+
 </html>
