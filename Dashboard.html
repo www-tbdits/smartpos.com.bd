@@ -6,7 +6,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SmartPOS</title>
 
-  <!-- তাত্ক্ষণিক সিকিউরিটি চেক (Ctrl+Shift+T বা ক্যাশ রিলোড রোধ করতে) -->
   <script>
     (function () {
       const isLogged = sessionStorage.getItem('tbdits_logged_in');
@@ -16,7 +15,6 @@
       }
     })();
 
-    // ব্রাউজারের ক্যাশ থেকে পেজ রিস্টোর হলে সাথে সাথে চেক করা
     window.addEventListener('pageshow', function (event) {
       if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
         if (!sessionStorage.getItem('tbdits_logged_in') || !sessionStorage.getItem('tbdits_user')) {
@@ -34,8 +32,128 @@
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
 
-  <!-- স্টাইল ফাইল -->
   <link rel="stylesheet" href="dashboard.css">
+
+  <style>
+    #passwordModalOverlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 12000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    #passwordModalOverlay.open {
+      display: flex;
+    }
+
+    #passwordModalCard {
+      background: #ffffff;
+      color: #0f172a;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 12px;
+      padding: 22px 24px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      border: 1px solid #e2e8f0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    #passwordModalCard h3 {
+      margin: 0 0 6px 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pw-subtext {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 16px;
+    }
+
+    .pw-form-group {
+      margin-bottom: 13px;
+    }
+
+    .pw-form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .pw-form-group input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #0f172a;
+      box-sizing: border-box;
+      outline: none;
+    }
+
+    .pw-form-group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .pw-status-msg {
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+
+    .pw-status-error {
+      color: #dc2626;
+    }
+
+    .pw-status-success {
+      color: #16a34a;
+    }
+
+    .pw-modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .pw-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+    }
+
+    .pw-btn-primary {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    .pw-btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .pw-btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 
 <body>
@@ -59,7 +177,7 @@
         <div class="user-dropdown-menu" id="userDropdownMenu">
           <div class="user-dropdown-item" id="changePasswordBtn">
             <i class='bx bxs-key'></i>
-            <span>Password Change</span>
+            <span>Change Password </span>
           </div>
           <div class="user-dropdown-item logout-btn" id="dropdownLogoutBtn">
             <i class='bx bxs-log-out-circle'></i>
@@ -118,6 +236,33 @@
     </div>
   </main>
 
+  <!-- Password Change Modal -->
+  <div id="passwordModalOverlay">
+    <div id="passwordModalCard">
+      <h3><i class='bx bxs-key'></i> Change Password</h3>
+      <p class="pw-subtext" id="pwModalUserLabel">Account: -</p>
+      <form id="changePasswordForm">
+        <div class="pw-form-group">
+          <label for="currentPasswordInput">Current Password</label>
+          <input type="password" id="currentPasswordInput" placeholder="Enter current password" required />
+        </div>
+        <div class="pw-form-group">
+          <label for="newPasswordInput">New Password</label>
+          <input type="password" id="newPasswordInput" placeholder="Enter new password (min 4 chars)" required />
+        </div>
+        <div class="pw-form-group">
+          <label for="confirmPasswordInput">Confirm Password</label>
+          <input type="password" id="confirmPasswordInput" placeholder="Re-enter new password" required />
+        </div>
+        <div id="pwStatusMsg" class="pw-status-msg"></div>
+        <div class="pw-modal-actions">
+          <button type="button" id="cancelPasswordBtn" class="pw-btn">Cancel</button>
+          <button type="submit" id="savePasswordBtn" class="pw-btn pw-btn-primary">Update Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="popupManager"></div>
   <div id="minimizedDock"
     style="position: fixed; bottom: 15px; right: 15px; display: flex; flex-direction: column-reverse; gap: 8px; z-index: 10000; align-items: flex-end; pointer-events: none;">
@@ -126,7 +271,7 @@
   <footer class="site-footer">
     <div class="footer-left">
       <i class="fa-solid fa-cloud-arrow-up"></i>
-      <span>Smart POS</span>
+      <span>Smart POS- v 1.0.10</span>
     </div>
     <div class="footer-right">
       <div class="footer-item">
@@ -144,7 +289,64 @@
       </div>
     </div>
   </footer>
-  
+
+  <!-- Firebase Password Update Bridge -->
+  <script type="module">
+    import { db } from './assets/firebase-config.js';
+    import {
+      collection,
+      getDocs,
+      doc,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    window.updateUserPasswordInFirebase = async function (currentPass, newPass) {
+      const rawUser = sessionStorage.getItem('tbdits_user');
+      const sessionUser = rawUser ? JSON.parse(rawUser) : null;
+      if (!sessionUser) {
+        throw new Error("Session expired. Please login again.");
+      }
+
+      const targetUsername = String(sessionUser.username || sessionUser.userId || '').trim().toLowerCase();
+      const targetUserId = String(sessionUser.userId || '').trim();
+      const snap = await getDocs(collection(db, "users"));
+
+      let matchedDoc = null;
+      snap.forEach((docSnap) => {
+        const data = docSnap.data() || {};
+        const docUser = String(data.username || data.userId || '').trim().toLowerCase();
+        const docId = String(data.userId || docSnap.id || '').trim();
+        if (
+          (sessionUser.id && docSnap.id === sessionUser.id) ||
+          (targetUsername && docUser === targetUsername) ||
+          (targetUserId && docId === targetUserId)
+        ) {
+          matchedDoc = { id: docSnap.id, data };
+        }
+      });
+
+      if (matchedDoc) {
+        const storedPass = matchedDoc.data.password ?? matchedDoc.data.pass ?? '';
+        if (storedPass && String(storedPass) !== String(currentPass)) {
+          throw new Error("Current password is incorrect.");
+        }
+
+        const passField = Object.prototype.hasOwnProperty.call(matchedDoc.data, 'pass') && !Object.prototype.hasOwnProperty.call(matchedDoc.data, 'password')
+          ? 'pass'
+          : 'password';
+
+        await updateDoc(doc(db, "users", matchedDoc.id), {
+          [passField]: newPass
+        });
+      } else if (sessionUser.password && String(sessionUser.password) !== String(currentPass)) {
+        throw new Error("Current password is incorrect.");
+      }
+
+      const updatedSessionUser = { ...sessionUser, password: newPass };
+      sessionStorage.setItem('tbdits_user', JSON.stringify(updatedSessionUser));
+      return true;
+    };
+  </script>
   <script src="dashboard.js"></script>
 </body>
 
