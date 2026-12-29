@@ -1,0 +1,698 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TECH BD IT SOLUTIONS - Privilege Card</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #2563eb;
+    --cyan: #38bdf8;
+    --gold: #facc15;
+    --white: #ffffff;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background:
+        radial-gradient(circle at 10% 10%, #dbeafe, transparent 35%),
+        radial-gradient(circle at 90% 90%, #c7d2fe, transparent 35%),
+        #eef2ff;
+}
+
+/* MAIN CARD */
+
+.privilege-card {
+    position: relative;
+    width: 540px;
+    min-height: 310px;
+    padding: 25px 27px;
+    border-radius: 23px;
+    overflow: hidden;
+    isolation: isolate;
+    color: #fff;
+
+    background:
+        linear-gradient(
+            125deg,
+            #020617 0%,
+            #0f172a 43%,
+            #172554 72%,
+            #1d4ed8 100%
+        );
+
+    border: 1px solid rgba(255,255,255,.16);
+
+    box-shadow:
+        0 25px 55px rgba(15,23,42,.25),
+        inset 0 1px 1px rgba(255,255,255,.12);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* BACKGROUND DECORATION */
+
+.privilege-card::before {
+    content: "";
+    position: absolute;
+    width: 330px;
+    height: 330px;
+    top: -180px;
+    right: -65px;
+    border-radius: 70px;
+    transform: rotate(35deg);
+    background: linear-gradient(
+        135deg,
+        rgba(56,189,248,.25),
+        rgba(37,99,235,.02)
+    );
+    z-index: -1;
+}
+
+.privilege-card::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    bottom: -155px;
+    left: 25%;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 50%;
+    box-shadow: 0 0 0 25px rgba(255,255,255,.015);
+    z-index: -1;
+}
+
+.glow {
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    right: 15%;
+    bottom: 5%;
+    border-radius: 50%;
+    background: rgba(37,99,235,.13);
+    filter: blur(60px);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* HEADER */
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(255,255,255,.14);
+    position: relative;
+    z-index: 2;
+}
+
+.company-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.company-logo {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    box-shadow:
+        0 8px 22px rgba(37,99,235,.45),
+        inset 0 1px 2px rgba(255,255,255,.5);
+}
+
+.company-logo svg {
+    width: 27px;
+    height: 27px;
+}
+
+.company-text h1 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: .55px;
+    color: #fff;
+}
+
+.company-text span {
+    display: block;
+    margin-top: 4px;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: #7dd3fc;
+    text-transform: uppercase;
+}
+
+.status-pill {
+    padding: 7px 12px;
+    border-radius: 30px;
+    white-space: nowrap;
+    color: #e0f2fe;
+    background: rgba(56,189,248,.15);
+    border: 1px solid rgba(125,211,252,.35);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+/* BODY */
+
+.card-body {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+    padding-top: 16px;
+    position: relative;
+    z-index: 2;
+}
+
+.customer-details {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 13px 15px;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.full-width {
+    grid-column: 1 / -1;
+}
+
+.detail-label {
+    color: #94a3b8;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.detail-value {
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mono {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+    font-size: 13px;
+    letter-spacing: .3px;
+}
+
+/* DISCOUNT */
+
+.discount-value {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.discount-value strong {
+    font-size: 17px;
+    color: #facc15;
+}
+
+.discount-value small {
+    color: #fde68a;
+    font-size: 9px;
+    font-weight: 800;
+}
+
+/* BARCODE PANEL */
+
+.barcode-panel {
+    width: 155px;
+    min-width: 155px;
+    min-height: 115px;
+    padding: 12px 8px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #fff, #e2e8f0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+        0 12px 25px rgba(0,0,0,.2),
+        inset 0 1px 0 #fff;
+}
+
+.barcode-panel svg {
+    width: 140px;
+    max-width: 100%;
+    height: auto;
+}
+
+.barcode-caption {
+    margin: 7px 0 0;
+    color: #334155;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* FOOTER */
+
+.card-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 13px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,.12);
+}
+
+.footer-text {
+    color: #94a3b8;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.footer-highlight {
+    color: #7dd3fc;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+    body {
+        padding: 15px;
+    }
+
+    .privilege-card {
+        width: 100%;
+        min-height: 0;
+        padding: 20px;
+    }
+
+    .company-text h1 {
+        font-size: 12px;
+    }
+
+    .company-text span {
+        font-size: 8px;
+        letter-spacing: .8px;
+    }
+
+    .company-logo {
+        width: 39px;
+        height: 39px;
+    }
+
+    .status-pill {
+        padding: 6px 8px;
+        font-size: 8px;
+    }
+
+    .card-body {
+        gap: 10px;
+    }
+
+    .customer-details {
+        gap: 12px 8px;
+    }
+
+    .detail-value {
+        font-size: 10px;
+    }
+
+    .mono {
+        font-size: 11px;
+    }
+
+    .barcode-panel {
+        width: 125px;
+        min-width: 125px;
+        padding: 9px 5px;
+    }
+
+    .barcode-panel svg {
+        width: 115px;
+    }
+
+    .discount-value strong {
+        font-size: 14px;
+    }
+}
+
+@media (max-width: 380px) {
+    .card-body {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .barcode-panel {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .barcode-panel svg {
+        width: 180px;
+    }
+}
+
+/* PRINT */
+
+@media print {
+    @page {
+        size: auto;
+        margin: 0;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        background: white !important;
+    }
+
+    body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .privilege-card {
+        width: 540px !important;
+        height: 310px !important;
+        min-height: 310px !important;
+        box-shadow: none !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        break-inside: avoid;
+    }
+
+    .barcode-panel {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="privilege-card">
+
+    <div class="glow"></div>
+
+    <!-- HEADER -->
+
+    <div class="card-header">
+
+        <div class="company-brand">
+
+            <div class="company-logo">
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="white"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z"/>
+                    <path d="M12 22V12"/>
+                    <path d="M20 7L12 12L4 7"/>
+
+                </svg>
+            </div>
+
+            <div class="company-text">
+                <h1>TECH BD IT SOLUTIONS</h1>
+                <span>Customer Privilege Pass</span>
+            </div>
+
+        </div>
+
+        <span class="status-pill" id="cardTypeBadge">
+            CUSTOMER
+        </span>
+
+    </div>
+
+    <!-- CUSTOMER INFORMATION -->
+
+    <div class="card-body">
+
+        <div class="customer-details">
+
+            <div class="detail-item full-width">
+                <span class="detail-label">Full Name</span>
+                <span class="detail-value" id="cardName">Customer Name</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Contact Number</span>
+                <span class="detail-value" id="cardContact">-</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Member Type</span>
+                <span class="detail-value" id="cardType">Customer</span>
+            </div>
+
+            <div class="detail-item full-width">
+                <span class="detail-label">Email Address</span>
+                <span class="detail-value" id="cardEmail">-</span>
+            </div>
+            
+            <div class="detail-item">
+                <span class="detail-label">Card Number</span>
+                <span class="detail-value mono" id="cardNoDisplay">N/A</span>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Special Discount</span>
+
+                <div class="discount-value">
+                    <strong id="cardDiscount">0%</strong>
+                    <small>OFF</small>
+                </div>
+            </div>
+
+
+        </div>
+
+        <!-- BARCODE -->
+
+        <div class="barcode-panel">
+            <svg id="barcode"></svg>
+            <p class="barcode-caption">SCAN AT COUNTER</p>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+
+    <div class="card-footer">
+
+        <span class="footer-text">
+            Smart Customer Membership
+        </span>
+
+        <span class="footer-highlight">
+            EXCLUSIVE PRIVILEGES
+        </span>
+
+    </div>
+
+</div>
+
+<script>
+
+// ======================================
+// URL PARAMETERS
+// ======================================
+
+const params = new URLSearchParams(window.location.search);
+
+function getParam(...keys) {
+
+    for (const key of keys) {
+
+        const value = params.get(key);
+
+        if (value !== null && value.trim() !== "") {
+            return value.trim();
+        }
+
+    }
+
+    return "";
+
+}
+
+// CUSTOMER INFORMATION
+
+const cardNo = getParam("cardNo", "code", "card_no");
+
+const name = getParam("name", "fullName", "full_name");
+
+const contact = getParam("contact", "phone", "mobile");
+
+const email = getParam("email");
+
+const type = getParam("type", "memberType") || "Customer";
+
+const rawDiscount = getParam("discount") || "0";
+
+const parsedDiscount = Number(rawDiscount);
+
+const discount = Number.isFinite(parsedDiscount)
+    ? Math.max(0, Math.min(100, parsedDiscount))
+    : 0;
+
+
+// ======================================
+// UPDATE CARD INFORMATION
+// ======================================
+
+function updateText(id, value, fallback) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value || fallback;
+    }
+
+}
+
+updateText("cardNoDisplay", cardNo, "N/A");
+
+updateText("cardName", name, "Customer Name");
+
+updateText("cardContact", contact, "-");
+
+updateText("cardEmail", email, "-");
+
+updateText("cardType", type, "Customer");
+
+updateText("cardTypeBadge", type.toUpperCase(), "CUSTOMER");
+
+updateText("cardDiscount", discount + "%", "0%");
+
+
+// ======================================
+// GENERATE BARCODE
+// ======================================
+
+function generateBarcode() {
+
+    const barcodeElement = document.getElementById("barcode");
+
+    if (!barcodeElement) return;
+
+    const barcodeValue = cardNo || "NO-CARD";
+
+    if (typeof JsBarcode === "undefined") {
+        console.error("JsBarcode library could not load.");
+        return;
+    }
+
+    try {
+
+        JsBarcode(barcodeElement, barcodeValue, {
+
+            format: "CODE128",
+
+            displayValue: true,
+
+            width: 2,
+
+            height: 48,
+
+            fontSize: 12,
+
+            font: "JetBrains Mono",
+
+            fontOptions: "bold",
+
+            textMargin: 4,
+
+            margin: 2,
+
+            background: "#ffffff",
+
+            lineColor: "#0f172a"
+
+        });
+
+    } catch (error) {
+
+        console.error("Barcode generation failed:", error);
+
+    }
+
+}
+
+
+// ======================================
+// AUTO PRINT
+// ======================================
+
+window.addEventListener("load", function() {
+
+    generateBarcode();
+
+    setTimeout(function() {
+
+        window.print();
+
+    }, 700);
+
+});
+
+</script>
+
+</body>
+</html>
