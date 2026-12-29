@@ -4,15 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>TECH BD IT SOLUTIONS - Privilege Card</title>
-
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-
 <style>
-
 * {
     box-sizing: border-box;
 }
@@ -32,7 +27,6 @@ body {
     align-items: center;
     justify-content: center;
     font-family: 'Plus Jakarta Sans', sans-serif;
-
     background:
         radial-gradient(circle at 10% 10%, #dbeafe, transparent 35%),
         radial-gradient(circle at 90% 90%, #c7d2fe, transparent 35%),
@@ -40,39 +34,33 @@ body {
 }
 
 /* MAIN CARD */
-
 .privilege-card {
     position: relative;
     width: 540px;
+    height: 310px;
     min-height: 310px;
     padding: 25px 27px;
     border-radius: 23px;
     overflow: hidden;
     isolation: isolate;
-    color: #fff;
-
-    background:
-        linear-gradient(
-            125deg,
-            #020617 0%,
-            #0f172a 43%,
-            #172554 72%,
-            #1d4ed8 100%
-        );
-
-    border: 1px solid rgba(255,255,255,.16);
-
+    color: #ffffff;
+    background: linear-gradient(
+        125deg,
+        #020617 0%,
+        #0f172a 43%,
+        #172554 72%,
+        #1d4ed8 100%
+    );
+    border: 1px solid rgba(255, 255, 255, .16);
     box-shadow:
-        0 25px 55px rgba(15,23,42,.25),
-        inset 0 1px 1px rgba(255,255,255,.12);
-
+        0 25px 55px rgba(15, 23, 42, .25),
+        inset 0 1px 1px rgba(255, 255, 255, .12);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
 }
 
 /* BACKGROUND DECORATION */
-
 .privilege-card::before {
     content: "";
     position: absolute;
@@ -82,13 +70,11 @@ body {
     right: -65px;
     border-radius: 70px;
     transform: rotate(35deg);
-
     background: linear-gradient(
         135deg,
-        rgba(56,189,248,.25),
-        rgba(37,99,235,.02)
+        rgba(56, 189, 248, .25),
+        rgba(37, 99, 235, .02)
     );
-
     z-index: -1;
 }
 
@@ -99,9 +85,9 @@ body {
     height: 230px;
     bottom: -155px;
     left: 25%;
-    border: 1px solid rgba(255,255,255,.12);
+    border: 1px solid rgba(255, 255, 255, .12);
     border-radius: 50%;
-    box-shadow: 0 0 0 25px rgba(255,255,255,.015);
+    box-shadow: 0 0 0 25px rgba(255, 255, 255, .015);
     z-index: -1;
 }
 
@@ -112,25 +98,26 @@ body {
     right: 15%;
     bottom: 5%;
     border-radius: 50%;
-    background: rgba(37,99,235,.13);
+    background: rgba(37, 99, 235, .13);
     filter: blur(60px);
     pointer-events: none;
     z-index: -1;
 }
 
 /* HEADER */
-
 .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    padding-bottom: 15px;
-    border-bottom: 1px solid rgba(255,255,255,.14);
+    padding-top: 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid rgba(255, 255, 255, .14);
     position: relative;
     z-index: 2;
 }
 
+/* COMPANY BRAND */
 .company-brand {
     display: flex;
     align-items: center;
@@ -138,26 +125,35 @@ body {
     min-width: 0;
 }
 
+/* LOGO */
 .company-logo {
-    width: 45px;
-    height: 45px;
+    width: 105px;
+    height: 76px;
     flex-shrink: 0;
-    border-radius: 14px;
-
-    background: linear-gradient(135deg, #38bdf8, #2563eb);
-
     display: flex;
     justify-content: center;
     align-items: center;
-
-    box-shadow:
-        0 8px 22px rgba(37,99,235,.45),
-        inset 0 1px 2px rgba(255,255,255,.5);
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin-top: -8px;
+    overflow: visible;
 }
 
-.company-logo svg {
-    width: 27px;
-    height: 27px;
+.company-logo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* COMPANY TEXT */
+.company-text {
+    min-width: 0;
 }
 
 .company-text h1 {
@@ -165,7 +161,8 @@ body {
     font-size: 15px;
     font-weight: 800;
     letter-spacing: .55px;
-    color: #fff;
+    color: #ffffff;
+    white-space: nowrap;
 }
 
 .company-text span {
@@ -178,13 +175,14 @@ body {
     text-transform: uppercase;
 }
 
+/* STATUS */
 .status-pill {
     padding: 7px 12px;
     border-radius: 30px;
     white-space: nowrap;
     color: #e0f2fe;
-    background: rgba(56,189,248,.15);
-    border: 1px solid rgba(125,211,252,.35);
+    background: rgba(56, 189, 248, .15);
+    border: 1px solid rgba(125, 211, 252, .35);
     font-size: 9px;
     font-weight: 800;
     letter-spacing: .8px;
@@ -192,14 +190,13 @@ body {
 }
 
 /* BODY */
-
 .card-body {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 15px;
     flex: 1;
-    padding-top: 16px;
+    padding-top: 11px;
     position: relative;
     z-index: 2;
 }
@@ -212,20 +209,19 @@ body {
     gap: 13px 15px;
 }
 
-.detail-item {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-}
-
 /* NAME + MEMBER TYPE */
-
 .name-type-row {
     grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 15px;
     align-items: start;
+}
+
+.detail-item {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
 }
 
 .detail-label {
@@ -246,8 +242,7 @@ body {
     text-overflow: ellipsis;
 }
 
-/* EMAIL ADDRESS */
-
+/* EMAIL */
 .email-value {
     display: block;
     width: 100%;
@@ -257,11 +252,10 @@ body {
     white-space: nowrap;
     overflow: visible;
     text-overflow: clip;
-    letter-spacing: -0.5px;
+    letter-spacing: -.5px;
 }
 
-/* ATM STYLE CARD NUMBER */
-
+/* CARD NUMBER */
 .mono {
     font-family: 'JetBrains Mono', monospace;
     color: #38bdf8;
@@ -280,7 +274,6 @@ body {
 }
 
 /* DISCOUNT */
-
 .discount-item {
     transform: translateY(-8px);
 }
@@ -302,8 +295,7 @@ body {
     font-weight: 800;
 }
 
-/* BARCODE AREA */
-
+/* BARCODE */
 .barcode-wrapper {
     width: 155px;
     min-width: 155px;
@@ -320,12 +312,9 @@ body {
     padding: 8px 5px;
     border-radius: 5px;
     background: #ffffff;
-
     display: flex;
     align-items: center;
     justify-content: center;
-
-    box-shadow: none;
 }
 
 .barcode-panel svg {
@@ -346,7 +335,6 @@ body {
 }
 
 /* FOOTER */
-
 .card-footer {
     position: relative;
     z-index: 2;
@@ -355,7 +343,7 @@ body {
     align-items: center;
     margin-top: 13px;
     padding-top: 10px;
-    border-top: 1px solid rgba(255,255,255,.12);
+    border-top: 1px solid rgba(255, 255, 255, .12);
 }
 
 .footer-text {
@@ -374,31 +362,36 @@ body {
 }
 
 /* RESPONSIVE */
-
 @media (max-width: 600px) {
-
     body {
         padding: 15px;
     }
 
     .privilege-card {
         width: 100%;
+        height: auto;
         min-height: 0;
         padding: 20px;
     }
 
+    .company-brand {
+        gap: 9px;
+    }
+
+    .company-logo {
+        width: 78px;
+        height: 62px;
+        margin-top: -5px;
+    }
+
     .company-text h1 {
-        font-size: 12px;
+        font-size: 11px;
+        letter-spacing: 0;
     }
 
     .company-text span {
         font-size: 8px;
         letter-spacing: .8px;
-    }
-
-    .company-logo {
-        width: 39px;
-        height: 39px;
     }
 
     .status-pill {
@@ -446,10 +439,6 @@ body {
         padding: 7px 4px;
     }
 
-    .barcode-panel svg {
-        width: 100%;
-    }
-
     .discount-value strong {
         font-size: 14px;
     }
@@ -459,8 +448,8 @@ body {
     }
 }
 
+/* SMALL MOBILE */
 @media (max-width: 380px) {
-
     .card-body {
         flex-direction: column;
         align-items: stretch;
@@ -480,344 +469,208 @@ body {
     }
 }
 
-/* PRINT */
-
+/* PRINT - CARD SIZE: 143mm x 82mm */
 @media print {
-
     @page {
-        size: auto;
+        size: 143mm 82mm;
         margin: 0;
     }
 
-    html, body {
-        width: 100%;
-        height: 100%;
-        margin: 0;
-        padding: 0;
-        background: white !important;
+    html {
+        width: 143mm !important;
+        height: 82mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
     }
 
     body {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
+        width: 143mm !important;
+        height: 82mm !important;
+        min-height: 82mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: white !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 
     .privilege-card {
-        width: 540px !important;
-        height: 310px !important;
-        min-height: 310px !important;
+        width: 143mm !important;
+        height: 82mm !important;
+        min-height: 82mm !important;
+        margin: 0 !important;
+        padding: 25px 27px !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
-
+        overflow: hidden !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
 
-        break-inside: avoid;
+    .company-logo {
+        width: 105px !important;
+        height: 76px !important;
+        margin-top: -8px !important;
     }
 
     .barcode-panel {
         background: #ffffff !important;
-
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
-}
 
+    .company-logo,
+    .company-logo img {
+        background: transparent !important;
+    }
+}
 </style>
 </head>
-
 <body>
-
 <div class="privilege-card">
-
     <div class="glow"></div>
-
     <!-- HEADER -->
-
     <div class="card-header">
-
         <div class="company-brand">
-
             <div class="company-logo">
-
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="white"
-                     stroke-width="2"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-
-                    <path d="M12 2L20 7V17L12 22L4 17V7L12 2Z"/>
-                    <path d="M12 22V12"/>
-                    <path d="M20 7L12 12L4 7"/>
-
-                </svg>
-
+                <img src="crdl.png" alt="TECH BD IT SOLUTIONS Logo">
             </div>
-
             <div class="company-text">
-
                 <h1>TECH BD IT SOLUTIONS</h1>
-
                 <span>Customer Privilege Pass</span>
-
             </div>
-
         </div>
-
-        <span class="status-pill" id="cardTypeBadge">
-            CUSTOMER
-        </span>
-
+        <span class="status-pill" id="cardTypeBadge">CUSTOMER</span>
     </div>
-
     <!-- CUSTOMER INFORMATION -->
-
     <div class="card-body">
-
         <div class="customer-details">
-
-            <!-- FIRST ROW: FULL NAME + MEMBER TYPE -->
-
             <div class="name-type-row">
-
                 <div class="detail-item">
-
                     <span class="detail-label">Full Name</span>
-
-                    <span class="detail-value" id="cardName">
-                        Customer Name
-                    </span>
-
+                    <span class="detail-value" id="cardName">Customer Name</span>
                 </div>
-
                 <div class="detail-item">
                     <span class="detail-label">Member Type</span>
-                    <span class="detail-value" id="cardType">
-                        Customer
-                    </span>
+                    <span class="detail-value" id="cardType">Customer</span>
                 </div>
             </div>
-
-            <!-- SECOND ROW: CONTACT + EMAIL -->
-
             <div class="detail-item">
                 <span class="detail-label">Contact Number</span>
                 <span class="detail-value" id="cardContact">-</span>
-
             </div>
-
             <div class="detail-item">
-
                 <span class="detail-label">Email Address</span>
-
                 <span class="email-value" id="cardEmail">-</span>
-
             </div>
-
-            <!-- THIRD ROW: CARD NUMBER + DISCOUNT -->
-
             <div class="detail-item">
-
                 <span class="detail-label">Card Number</span>
-
-                <span class="card-number-value" id="cardNoDisplay">
-                    N/A
-                </span>
-
+                <span class="card-number-value" id="cardNoDisplay">N/A</span>
             </div>
-
             <div class="detail-item discount-item">
-
                 <span class="detail-label">Special Discount</span>
-
                 <div class="discount-value">
-
                     <strong id="cardDiscount">0%</strong>
-
                     <small>OFF</small>
-
                 </div>
-
             </div>
-
         </div>
-
         <!-- BARCODE -->
-
         <div class="barcode-wrapper">
-
             <div class="barcode-panel">
-
                 <svg id="barcode"></svg>
-
             </div>
-
-            <p class="barcode-caption">
-                SCAN AT COUNTER
-            </p>
-
+            <p class="barcode-caption">SCAN AT COUNTER</p>
         </div>
-
     </div>
-
     <!-- FOOTER -->
-
     <div class="card-footer">
-
-        <span class="footer-text">
-            Smart Customer Membership
-        </span>
-
-        <span class="footer-highlight">
-            EXCLUSIVE PRIVILEGES
-        </span>
-
+        <span class="footer-text">Smart Customer Membership</span>
+        <span class="footer-highlight">EXCLUSIVE PRIVILEGES</span>
     </div>
-
 </div>
-
 <script>
-
-
 const params = new URLSearchParams(window.location.search);
 
 function getParam(...keys) {
-
     for (const key of keys) {
-
         const value = params.get(key);
-
         if (value !== null && value.trim() !== "") {
             return value.trim();
         }
-
     }
-
     return "";
-
 }
 
-
-
 const cardNo = getParam("cardNo", "code", "card_no");
-
 const name = getParam("name", "fullName", "full_name");
-
 const contact = getParam("contact", "phone", "mobile");
-
 const email = getParam("email");
-
 const type = getParam("type", "memberType") || "Customer";
-
 const rawDiscount = getParam("discount") || "0";
-
 const parsedDiscount = Number(rawDiscount);
-
 const discount = Number.isFinite(parsedDiscount)
     ? Math.max(0, Math.min(100, parsedDiscount))
     : 0;
 
-
 function formatCardNumber(value) {
-
     if (!value) return "N/A";
-
     const cleanValue = value.replace(/[^a-zA-Z0-9]/g, "");
-
     return cleanValue.match(/.{1,4}/g).join(" ");
-
 }
 
-
 function updateText(id, value, fallback) {
-
     const element = document.getElementById(id);
-
     if (element) {
-
         element.textContent = value || fallback;
-
     }
-
 }
 
 updateText("cardNoDisplay", formatCardNumber(cardNo), "N/A");
-
 updateText("cardName", name, "Customer Name");
-
 updateText("cardContact", contact, "-");
-
 updateText("cardEmail", email, "-");
-
 updateText("cardType", type, "Customer");
-
 updateText("cardTypeBadge", type.toUpperCase(), "CUSTOMER");
-
 updateText("cardDiscount", discount + "%", "0%");
 
 function generateBarcode() {
-
     const barcodeElement = document.getElementById("barcode");
-
     if (!barcodeElement) return;
 
-    // Mobile number is encoded in barcode
     const barcodeValue = contact || "NO-MOBILE";
 
     if (typeof JsBarcode === "undefined") {
-
         console.error("JsBarcode library could not load.");
-
         return;
-
     }
 
     try {
-
         JsBarcode(barcodeElement, barcodeValue, {
-
             format: "CODE128",
-
-            // Hide number under barcode
             displayValue: false,
-
             width: 2,
-
             height: 55,
-
             margin: 0,
-
             background: "#ffffff",
-
             lineColor: "#0f172a"
-
         });
-
     } catch (error) {
-
         console.error("Barcode generation failed:", error);
-
     }
-
 }
 
 window.addEventListener("load", function() {
-
     generateBarcode();
-
     setTimeout(function() {
-
         window.print();
-
-    }, 700);
-
+    }, 1000);
 });
-
 </script>
-
 </body>
 </html>
