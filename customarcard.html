@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>TECH BD IT SOLUTIONS - Privilege Card</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
@@ -11,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
 
 <style>
+
 * {
     box-sizing: border-box;
 }
@@ -30,6 +32,7 @@ body {
     align-items: center;
     justify-content: center;
     font-family: 'Plus Jakarta Sans', sans-serif;
+
     background:
         radial-gradient(circle at 10% 10%, #dbeafe, transparent 35%),
         radial-gradient(circle at 90% 90%, #c7d2fe, transparent 35%),
@@ -79,11 +82,13 @@ body {
     right: -65px;
     border-radius: 70px;
     transform: rotate(35deg);
+
     background: linear-gradient(
         135deg,
         rgba(56,189,248,.25),
         rgba(37,99,235,.02)
     );
+
     z-index: -1;
 }
 
@@ -138,10 +143,13 @@ body {
     height: 45px;
     flex-shrink: 0;
     border-radius: 14px;
+
     background: linear-gradient(135deg, #38bdf8, #2563eb);
+
     display: flex;
     justify-content: center;
     align-items: center;
+
     box-shadow:
         0 8px 22px rgba(37,99,235,.45),
         inset 0 1px 2px rgba(255,255,255,.5);
@@ -210,8 +218,14 @@ body {
     min-width: 0;
 }
 
-.full-width {
+/* NAME + MEMBER TYPE */
+
+.name-type-row {
     grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    align-items: start;
 }
 
 .detail-label {
@@ -232,6 +246,22 @@ body {
     text-overflow: ellipsis;
 }
 
+/* EMAIL ADDRESS */
+
+.email-value {
+    display: block;
+    width: 100%;
+    color: #f8fafc;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    letter-spacing: -0.5px;
+}
+
+/* ATM STYLE CARD NUMBER */
+
 .mono {
     font-family: 'JetBrains Mono', monospace;
     color: #38bdf8;
@@ -239,7 +269,21 @@ body {
     letter-spacing: .3px;
 }
 
+.card-number-value {
+    font-family: 'JetBrains Mono', monospace;
+    color: #38bdf8;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
 /* DISCOUNT */
+
+.discount-item {
+    transform: translateY(-8px);
+}
 
 .discount-value {
     display: flex;
@@ -258,37 +302,47 @@ body {
     font-weight: 800;
 }
 
-/* BARCODE PANEL */
+/* BARCODE AREA */
 
-.barcode-panel {
+.barcode-wrapper {
     width: 155px;
     min-width: 155px;
-    min-height: 115px;
-    padding: 12px 8px;
-    border-radius: 14px;
-    background: linear-gradient(145deg, #fff, #e2e8f0);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    box-shadow:
-        0 12px 25px rgba(0,0,0,.2),
-        inset 0 1px 0 #fff;
+    gap: 8px;
+}
+
+.barcode-panel {
+    width: 100%;
+    min-height: auto;
+    padding: 8px 5px;
+    border-radius: 5px;
+    background: #ffffff;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    box-shadow: none;
 }
 
 .barcode-panel svg {
-    width: 140px;
-    max-width: 100%;
+    width: 100%;
+    max-width: 145px;
     height: auto;
+    display: block;
 }
 
 .barcode-caption {
-    margin: 7px 0 0;
-    color: #334155;
+    margin: 0;
+    color: #7dd3fc;
     font-size: 9px;
     font-weight: 800;
     letter-spacing: 1px;
     text-transform: uppercase;
+    text-align: center;
 }
 
 /* FOOTER */
@@ -322,6 +376,7 @@ body {
 /* RESPONSIVE */
 
 @media (max-width: 600px) {
+
     body {
         padding: 15px;
     }
@@ -359,38 +414,65 @@ body {
         gap: 12px 8px;
     }
 
+    .name-type-row {
+        gap: 8px;
+    }
+
     .detail-value {
         font-size: 10px;
+    }
+
+    .email-value {
+        font-size: 8px;
+        letter-spacing: -.5px;
     }
 
     .mono {
         font-size: 11px;
     }
 
-    .barcode-panel {
+    .card-number-value {
+        font-size: 10px;
+        letter-spacing: .6px;
+    }
+
+    .barcode-wrapper {
         width: 125px;
         min-width: 125px;
-        padding: 9px 5px;
+        gap: 7px;
+    }
+
+    .barcode-panel {
+        padding: 7px 4px;
     }
 
     .barcode-panel svg {
-        width: 115px;
+        width: 100%;
     }
 
     .discount-value strong {
         font-size: 14px;
     }
+
+    .barcode-caption {
+        font-size: 8px;
+    }
 }
 
 @media (max-width: 380px) {
+
     .card-body {
         flex-direction: column;
         align-items: stretch;
     }
 
-    .barcode-panel {
+    .barcode-wrapper {
         width: 100%;
         min-width: 0;
+    }
+
+    .barcode-panel {
+        width: 100%;
     }
 
     .barcode-panel svg {
@@ -401,6 +483,7 @@ body {
 /* PRINT */
 
 @media print {
+
     @page {
         size: auto;
         margin: 0;
@@ -418,6 +501,7 @@ body {
         display: flex;
         align-items: center;
         justify-content: center;
+
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
@@ -427,16 +511,21 @@ body {
         height: 310px !important;
         min-height: 310px !important;
         box-shadow: none !important;
+
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
+
         break-inside: avoid;
     }
 
     .barcode-panel {
+        background: #ffffff !important;
+
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
 }
+
 </style>
 </head>
 
@@ -453,6 +542,7 @@ body {
         <div class="company-brand">
 
             <div class="company-logo">
+
                 <svg viewBox="0 0 24 24"
                      fill="none"
                      stroke="white"
@@ -465,11 +555,15 @@ body {
                     <path d="M20 7L12 12L4 7"/>
 
                 </svg>
+
             </div>
 
             <div class="company-text">
+
                 <h1>TECH BD IT SOLUTIONS</h1>
+
                 <span>Customer Privilege Pass</span>
+
             </div>
 
         </div>
@@ -486,48 +580,86 @@ body {
 
         <div class="customer-details">
 
-            <div class="detail-item full-width">
-                <span class="detail-label">Full Name</span>
-                <span class="detail-value" id="cardName">Customer Name</span>
+            <!-- FIRST ROW: FULL NAME + MEMBER TYPE -->
+
+            <div class="name-type-row">
+
+                <div class="detail-item">
+
+                    <span class="detail-label">Full Name</span>
+
+                    <span class="detail-value" id="cardName">
+                        Customer Name
+                    </span>
+
+                </div>
+
+                <div class="detail-item">
+                    <span class="detail-label">Member Type</span>
+                    <span class="detail-value" id="cardType">
+                        Customer
+                    </span>
+                </div>
             </div>
+
+            <!-- SECOND ROW: CONTACT + EMAIL -->
 
             <div class="detail-item">
                 <span class="detail-label">Contact Number</span>
                 <span class="detail-value" id="cardContact">-</span>
+
             </div>
 
             <div class="detail-item">
-                <span class="detail-label">Member Type</span>
-                <span class="detail-value" id="cardType">Customer</span>
-            </div>
 
-            <div class="detail-item full-width">
                 <span class="detail-label">Email Address</span>
-                <span class="detail-value" id="cardEmail">-</span>
-            </div>
-            
-            <div class="detail-item">
-                <span class="detail-label">Card Number</span>
-                <span class="detail-value mono" id="cardNoDisplay">N/A</span>
+
+                <span class="email-value" id="cardEmail">-</span>
+
             </div>
 
+            <!-- THIRD ROW: CARD NUMBER + DISCOUNT -->
+
             <div class="detail-item">
+
+                <span class="detail-label">Card Number</span>
+
+                <span class="card-number-value" id="cardNoDisplay">
+                    N/A
+                </span>
+
+            </div>
+
+            <div class="detail-item discount-item">
+
                 <span class="detail-label">Special Discount</span>
 
                 <div class="discount-value">
-                    <strong id="cardDiscount">0%</strong>
-                    <small>OFF</small>
-                </div>
-            </div>
 
+                    <strong id="cardDiscount">0%</strong>
+
+                    <small>OFF</small>
+
+                </div>
+
+            </div>
 
         </div>
 
         <!-- BARCODE -->
 
-        <div class="barcode-panel">
-            <svg id="barcode"></svg>
-            <p class="barcode-caption">SCAN AT COUNTER</p>
+        <div class="barcode-wrapper">
+
+            <div class="barcode-panel">
+
+                <svg id="barcode"></svg>
+
+            </div>
+
+            <p class="barcode-caption">
+                SCAN AT COUNTER
+            </p>
+
         </div>
 
     </div>
@@ -550,9 +682,6 @@ body {
 
 <script>
 
-// ======================================
-// URL PARAMETERS
-// ======================================
 
 const params = new URLSearchParams(window.location.search);
 
@@ -572,7 +701,7 @@ function getParam(...keys) {
 
 }
 
-// CUSTOMER INFORMATION
+
 
 const cardNo = getParam("cardNo", "code", "card_no");
 
@@ -593,21 +722,30 @@ const discount = Number.isFinite(parsedDiscount)
     : 0;
 
 
-// ======================================
-// UPDATE CARD INFORMATION
-// ======================================
+function formatCardNumber(value) {
+
+    if (!value) return "N/A";
+
+    const cleanValue = value.replace(/[^a-zA-Z0-9]/g, "");
+
+    return cleanValue.match(/.{1,4}/g).join(" ");
+
+}
+
 
 function updateText(id, value, fallback) {
 
     const element = document.getElementById(id);
 
     if (element) {
+
         element.textContent = value || fallback;
+
     }
 
 }
 
-updateText("cardNoDisplay", cardNo, "N/A");
+updateText("cardNoDisplay", formatCardNumber(cardNo), "N/A");
 
 updateText("cardName", name, "Customer Name");
 
@@ -621,22 +759,21 @@ updateText("cardTypeBadge", type.toUpperCase(), "CUSTOMER");
 
 updateText("cardDiscount", discount + "%", "0%");
 
-
-// ======================================
-// GENERATE BARCODE
-// ======================================
-
 function generateBarcode() {
 
     const barcodeElement = document.getElementById("barcode");
 
     if (!barcodeElement) return;
 
-    const barcodeValue = cardNo || "NO-CARD";
+    // Mobile number is encoded in barcode
+    const barcodeValue = contact || "NO-MOBILE";
 
     if (typeof JsBarcode === "undefined") {
+
         console.error("JsBarcode library could not load.");
+
         return;
+
     }
 
     try {
@@ -645,21 +782,14 @@ function generateBarcode() {
 
             format: "CODE128",
 
-            displayValue: true,
+            // Hide number under barcode
+            displayValue: false,
 
             width: 2,
 
-            height: 48,
+            height: 55,
 
-            fontSize: 12,
-
-            font: "JetBrains Mono",
-
-            fontOptions: "bold",
-
-            textMargin: 4,
-
-            margin: 2,
+            margin: 0,
 
             background: "#ffffff",
 
@@ -674,11 +804,6 @@ function generateBarcode() {
     }
 
 }
-
-
-// ======================================
-// AUTO PRINT
-// ======================================
 
 window.addEventListener("load", function() {
 
